@@ -1,0 +1,51 @@
+10-bit Key: 1010101010
+Enter 8-bit Plaintext: 11110000
+
+--- KEY GENERATION ---
+K1: 11100100
+K2: 01010011
+
+--- ENCRYPTION ---
+After IP: 10111000
+Round 1 - Split: L=1011, R=1000
+Round 1 - Output: 11101000
+After Swap: 10001110
+Round 2 - Split: L=1000, R=1110
+Round 2 - Output: 10001110
+
+Final Ciphertext: 01011001
+[23bcs112@mepcolinux ex4]$AES.java
+Enter 16-char Key: qwertyuioplkjhgf  
+Enter 16-char Plaintext: dsamnbvcxzqwerty
+
+--- Initial State ---
+64 6e 78 65 
+73 62 7a 72 
+61 76 71 74 
+6d 63 77 79 
+
+--- After Initial RoundKey ---
+15 1a 17 0f 
+04 1b 0a 1a 
+04 03 1d 13 
+1f 0a 1c 1f 
+
+--- After SubBytes ---
+59 a2 f0 76 
+f2 af 67 a2 
+f2 7b a4 7d 
+c0 67 9c c0 
+
+--- After ShiftRows ---
+59 a2 f0 76 
+af 67 a2 f2 
+a4 7d f2 7b 
+c0 c0 67 9c 
+
+--- Final Ciphertext State ---
+28 d6 9f 1c 
+d8 1e d2 9a 
+c1 08 9e 1c 
+b2 a9 0c fa 
+
+Final Hex: 28d8c1b2d61e08a99fd29e0c1c9a1cfa

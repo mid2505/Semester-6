@@ -1,0 +1,339 @@
+[23bcs112@mepcolinux exe3]$cat index.html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Crypto Lab</title>
+  <style>
+    body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 50px;
+}
+
+h2 {
+    text-align: center;
+}
+
+textarea, input, select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 8px;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    width: 48%;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+  </style>
+</head>
+<body>
+  <h2>Select Cipher Method</h2>
+
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/affine.html'">Affine Cipher</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/vigenere.html'">Vigenere Cipher</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/playfair.html'">Playfair Cipher</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/miller.html'">Miller Rabin</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/gcd.html'">Euclidean Algorithm</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/primitiveroot.html'">Primitive Root</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/simpledes.html'">Simple DES</button>
+  <button onclick="location.href='C:/Users/akash/OneDrive/Documents/sem6/cry lab/exe1/aes.html'">AES</button>
+
+</body>
+</html>
+[23bcs112@mepcolinux exe3]$cat euclidean.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Euclidean Algorithm GCD Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f6fa; }
+        .container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px #eee; max-width: 400px; margin:auto; }
+        input[type="number"] { padding: 8px; margin: 10px 0; width: 90%; }
+        button { padding: 10px 20px; background: #4CAF50; color: #fff; border: none; border-radius: 4px; cursor:pointer;}
+        #result { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Euclidean Algorithm - GCD Calculator</h2>
+        <label for="num1">Enter First Number:</label><br>
+        <input id="num1" type="number" min="0" required><br>
+        <label for="num2">Enter Second Number:</label><br>
+        <input id="num2" type="number" min="0" required><br>
+        <button onclick="calculateGCD()">Calculate GCD</button>
+        <div id="result"></div>
+    </div>
+    <script>
+        function calculateGCD() {
+            let a = parseInt(document.getElementById('num1').value);
+            let b = parseInt(document.getElementById('num2').value);
+            let resultDiv = document.getElementById('result');
+
+            if(isNaN(a) || isNaN(b) || a < 0 || b < 0) {
+                resultDiv.textContent = "Please enter two valid non-negative numbers.";
+                return;
+            }
+            if(a === 0 && b === 0) {
+                resultDiv.textContent = "GCD is not defined when both numbers are zero.";
+                return;
+            }
+
+            let steps = [];
+            let tempA = a, tempB = b;
+            while(b !== 0) {
+                steps.push(`${tempA} % ${tempB} = ${tempA % tempB}`);
+                let temp = b;
+                b = a % b;
+                a = temp;
+                tempA = a;
+                tempB = b;
+            }
+
+            let output = `GCD is ${a}.<br><br><strong>Steps:</strong><br>` + steps.join("<br>");
+            resultDiv.innerHTML = output;
+        }
+    </script>
+</body>
+</html>
+[23bcs112@mepcolinux exe3]$cat miller.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Miller-Rabin Primality Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f5f6fa; }
+        .container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px #eee; max-width: 400px; margin:auto; }
+        input[type="number"] { padding: 8px; margin: 10px 0; width: 90%; }
+        button { padding: 10px 20px; background: #4CAF50; color: #fff; border: none; border-radius: 4px; cursor:pointer;}
+        #result { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+  <h2>Miller-Rabin Primality Test</h2>
+  <input type="number" id="number" placeholder="Enter a number" min="2">
+  <button onclick="checkPrime()">Check Prime</button>
+  <div id="result"></div>
+  </div>
+  <script>
+    // Miller-Rabin implementation in JavaScript
+    function isPrime(n, k=5) {
+      if (n < 2) return false;
+      if (n !== Math.floor(n)) return false;
+      if (n === 2 || n === 3) return true;
+      if (n % 2 === 0) return false;
+
+      // Write n-1 as d * 2^r
+      let d = n - 1, r = 0;
+      while (d % 2 === 0) {
+        d /= 2;
+        r += 1;
+      }
+
+      function modPow(a, exp, mod) {
+        let res = 1;
+        a = a % mod;
+        while (exp > 0) {
+          if (exp % 2 === 1) res = (res * a) % mod;
+          a = (a * a) % mod;
+          exp = Math.floor(exp / 2);
+        }
+        return res;
+      }
+
+      for (let i = 0; i < k; i++) {
+        const a = 2 + Math.floor(Math.random() * (n - 3));
+        let x = modPow(a, d, n);
+        if (x === 1 || x === n - 1) continue;
+        let continueLoop = false;
+        for (let j = 0; j < r - 1; j++) {
+          x = modPow(x, 2, n);
+          if (x === n - 1) {
+            continueLoop = true;
+            break;
+          }
+        }
+        if (continueLoop) continue;
+        return false;
+      }
+      return true;
+    }
+
+    function checkPrime() {
+      const num = Number(document.getElementById('number').value);
+      const resultDiv = document.getElementById('result');
+      if (isNaN(num) || num < 2) {
+        resultDiv.textContent = "Please enter an integer greater than 1.";
+        return;
+      }
+      const probablePrime = isPrime(num, 8); // 8 rounds for better assurance
+      if (probablePrime) {
+        resultDiv.textContent = num + " is probably prime.";
+      } else {
+        resultDiv.textContent = num + " is composite.";
+      }
+    }
+  </script>
+</body>
+</html>
+[23bcs112@mepcolinux exe3]$cat primitiveroot.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Primitive Root Finder</title>
+  <style>
+    body {
+      background: #f5f8fe;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      margin-top: 50px;
+      padding: 32px 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px #acbae730;
+      max-width: 420px;
+      width: 95%;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px 0;
+      font-weight: 500;
+      color: #222;
+    }
+    input, textarea, select, button {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d5dbe0;
+      border-radius: 7px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+      font-size: 1rem;
+    }
+    button {
+      background: #4CAF50;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .output {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-top: 15px;
+    }
+    .step {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+    <div class="container">
+  <h1>Primitive Root Calculation Steps</h1>
+  <label>Enter a prime number:</label>
+  <input type="number" min="2" id="primeInput" value="17"/>
+  <button onclick="findRoot()">Find Primitive Roots and Steps</button>
+  <div class="output" id="output"></div>
+  </div>
+<script>
+function gcd(a, b) {
+  if (!b) return a;
+  return gcd(b, a % b);
+}
+
+function powerMod(base, exp, mod) {
+  let result = 1;
+  base = base % mod;
+  while (exp > 0) {
+    if (exp % 2 === 1)
+      result = (result * base) % mod;
+    exp = Math.floor(exp / 2);
+    base = (base * base) % mod;
+  }
+  return result;
+}
+
+// Returns an array of distinct prime factors of n
+function primeFactors(n) {
+  let factors = [];
+  let d = 2;
+  while (d * d <= n) {
+    if (n % d === 0) {
+      factors.push(d);
+      while (n % d === 0) n /= d;
+    }
+    d++;
+  }
+  if (n > 1) factors.push(n);
+  return factors;
+}
+
+function isPrimitiveRoot(g, p, phi, factors, stepsArr) {
+  for (const q of factors) {
+    let exp = phi / q;
+    let pow = powerMod(g, exp, p);
+    stepsArr.push(`<b>Test:</b> ${g}^(${phi}/${q}) mod ${p} = ${g}^${exp} mod ${p} = ${pow}`);
+    if (pow === 1) return false;
+  }
+  return true;
+}
+
+function primitiveRootSteps(p) {
+  let steps = [];
+  steps.push(`<b>Step 1:</b> φ(${p}) = ${p-1}`);
+  const phi = p - 1;
+  steps.push(`<b>Step 2:</b> Prime factorization of ${phi}:`);
+  const factors = primeFactors(phi);
+  steps.push(`<b>Factors:</b> ${phi} = ${factors.join(' × ')}`);
+
+  steps.push(`<b>Step 3:</b> Test candidates from 2 to ${p-1}`);
+  let roots = [];
+  for (let g = 2; g < p; g++) {
+    let currSteps = [`<b>Candidate:</b> ${g}`];
+    if (gcd(g, p) !== 1) {
+      currSteps.push(`${g} and ${p} are not coprime; skip`);
+      steps.push(currSteps.join('<br>'));
+      continue;
+    }
+    if (isPrimitiveRoot(g, p, phi, factors, currSteps)) {
+      currSteps.push('<b>Result:</b> This is a primitive root.');
+      steps.push(currSteps.join('<br>'));
+      roots.push(g);
+      // Uncomment the next line if you want only the first primitive root:
+      // break;
+    } else {
+      currSteps.push('<b>Result:</b> Not a primitive root.');
+      steps.push(currSteps.join('<br>'));
+    }
+  }
+  steps.push(`<b>Primitive Roots modulo ${p}:</b> ${roots.length > 0 ? roots.join(', ') : 'None found'}`);
+  return steps.join('<hr>');
+}
+
+function findRoot() {
+  const p = parseInt(document.getElementById("primeInput").value);
+  if (isNaN(p) || p < 2) {
+    document.getElementById("output").innerHTML = 'Please enter a valid prime number greater than 2.';
+    return;
+  }
+  document.getElementById("output").innerHTML = primitiveRootSteps(p);
+}
+</script>
+</body>
+</html>
+[23bcs112@mepcolinux exe3]$

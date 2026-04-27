@@ -1,0 +1,109 @@
+[23bcs112@mepcolinux ci]$python3 p1.py
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 2
+
+==============================
+2) FULL JOINT DISTRIBUTION
+==============================
+Enter number of variables (max 3): 3
+Enter variable 1 name: RAIN
+Enter possible values for RAIN separated by space (e.g. T F): T F
+Enter variable 2 name: SPRINKLER
+Enter possible values for SPRINKLER separated by space (e.g. T F): T F
+Enter variable 3 name: GRASSWET
+Enter possible values for GRASSWET separated by space (e.g. T F): T F
+
+Enter probability for each assignment:
+P(RAIN=T, SPRINKLER=T, GRASSWET=T) = 0.2
+P(RAIN=T, SPRINKLER=T, GRASSWET=F) = 0.05
+P(RAIN=T, SPRINKLER=F, GRASSWET=T) = 0.25
+P(RAIN=T, SPRINKLER=F, GRASSWET=F) = 0.10
+P(RAIN=F, SPRINKLER=T, GRASSWET=T) = 0.15
+P(RAIN=F, SPRINKLER=T, GRASSWET=F) = 0.05
+P(RAIN=F, SPRINKLER=F, GRASSWET=T) = 0.10
+P(RAIN=F, SPRINKLER=F, GRASSWET=F) = 0.10
+
+Total probability entered = 1.000000
+
+Full Joint Probability Table:
+------------------------------------------------------------
+RAIN | SPRINKLER | GRASSWET | Probability
+------------------------------------------------------------
+T | T | T | 0.200000
+T | T | F | 0.050000
+T | F | T | 0.250000
+T | F | F | 0.100000
+F | T | T | 0.150000
+F | T | F | 0.050000
+F | F | T | 0.100000
+F | F | F | 0.100000
+------------------------------------------------------------
+
+==============================
+3) KB QUERIES
+==============================
+
+Query Types:
+1. Marginal Probability   P(A)
+2. Conditional Probability P(A|B)
+3. Bayes Rule              P(A|B)
+4. Exit
+Enter choice (1/2/3/4): 1
+Enter event A (e.g. Rain=T or Rain=T,GrassWet=T): RAIN=T
+P(RAIN=T) = 0.600000
+Enter choice (1/2/3/4): 1
+Enter event A (e.g. Rain=T or Rain=T,GrassWet=T): GRASSWET=T
+P(GRASSWET=T) = 0.700000
+Enter choice (1/2/3/4): 3
+Enter event A (e.g. Rain=T): GRASSWET=T
+Enter event B (e.g. GrassWet=T): RAIN=T
+P(GRASSWET=T | RAIN=T) using Bayes Rule = 0.750000
+Enter choice (1/2/3/4): 3
+Enter event A (e.g. Rain=T): RAIN=T
+Enter event B (e.g. GrassWet=T): GRASSWET=T
+P(RAIN=T | GRASSWET=T) using Bayes Rule = 0.642857
+Enter choice (1/2/3/4): 4
+Exiting KB query section.
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 1
+
+==============================
+1) SIMPLE PROBABILITY
+==============================
+Choose problem type:
+1. Two Coins
+2. Two Dice
+Enter choice (1/2): 1
+
+Available events for Two Coins:
+1. At least one Head
+2. Exactly one Head
+3. Both Heads
+4. At least one Tail
+5. Both Tails
+Enter event choice (1-5): 5
+
+Sample Space = ['HH', 'HT', 'TH', 'TT']
+Favorable Outcomes = ['TT']
+P(Both Tails) = 1/4 = 0.250000
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 3
+Program exited.

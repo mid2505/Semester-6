@@ -1,0 +1,15 @@
+Main Gate
+Temple
+AJ Block
+MCC
+Library
+Civil Block
+EEE Block
+S&H Block
+Canteen
+CSE Block
+ECE Block
+Workshop
+Mech Block
+Saftey Block
+

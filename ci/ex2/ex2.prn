@@ -1,0 +1,294 @@
+Script started on Tue Feb  3 12:31:05 2026
+[23bcs112@mepcolinux ex2]$cat final.txt 
+import heapq
+class Graph:
+        def __init__(self):
+                self.graph = {}
+                self.heuristic = {}
+    # 2. Add node
+        def add_node(self, node):
+                if node not in self.graph:
+                        self.graph[node] = []
+                        #print(f"Node '{node}' added.")
+                else:
+                        print("Node already exists.")
+    # 3. Add weighted edge
+        def add_edge(self, u, v, cost):
+                if u not in self.graph or v not in self.graph:
+                        print("Both nodes must exist.")
+                        return
+                self.graph[u].append((v, cost))
+                self.graph[v].append((u, cost))  # undirected
+                #print(f"Edge {u} <-> {v} with cost {cost} added.")
+    # 4. Add heuristic cost
+        def add_heuristic(self, node, h):
+                self.heuristic[node] = h
+                #print(f"Heuristic for '{node}' set to {h}")
+    # 5. Display graph
+        def display_graph(self):
+                print("\nGraph (Adjacency List):")
+                for node in self.graph:
+                        print(f"{node} -> {self.graph[node]}")
+    # 6. Display node adjacency list
+        def display_node_adj(self, node):
+                if node in self.graph:
+                        print(f"{node} -> {self.graph[node]}")
+                else:
+                        print("Node not found.")
+    # 7. Delete node
+        def delete_node(self, node):
+                if node not in self.graph:
+                        print("Node not found.")
+                        return
+                del self.graph[node]
+                for n in self.graph:
+                        self.graph[n] = [(v, c) for v, c in self.graph[n] if v != node]
+                self.heuristic.pop(node, None)
+                print(f"Node '{node}' deleted.")
+   # 8. Delete edge
+        def delete_edge(self, u, v):
+                if u in self.graph:
+                        self.graph[u] = [(x, c) for x, c in self.graph[u] if x != v]
+                if v in self.graph:
+                        self.graph[v] = [(x, c) for x, c in self.graph[v] if x != u]
+                print(f"Edge {u} <-> {v} deleted.")
+    # 9. Perform A* Search
+        def a_star(self, start, goal):
+                fringe = []
+                heapq.heappush(fringe, (self.heuristic.get(start, 0), 0, start, [start]))
+                visited = {}
+                print("\nA* Search (Fringe at each step):")
+                while fringe:
+                        f, g, node, path = heapq.heappop(fringe)
+                        print(f"Expand: {node}, g={g}, f={f}")
+                        print("Fringe:", [(x[2], x[0]) for x in fringe])
+                        if node == goal:
+                                return path, g
+                        if node in visited and visited[node] <= g:
+                                continue
+                        visited[node] = g
+                        #print("Fringe:", [(x[2], x[0]) for x in fringe])
+                        #print(f"Expanding: {node} (g={g}, f={f})")
+                        for neighbor, cost in self.graph.get(node, []):
+                                #if neighbor not in visited:
+                                new_g = g + cost
+                                new_f = new_g + self.heuristic.get(neighbor, 0)
+                                heapq.heappush(fringe, (new_f, new_g, neighbor, path + [neighbor]))
+                return None, None
+    # 10. Print all possible paths (DFS based)
+        def all_paths(self, start, goal):
+                def dfs(current, goal, path, cost, visited):
+                        if current == goal:
+                                h_goal = self.heuristic.get(goal,0)
+                                total_f = cost + h_goal
+                                paths.append((path[:], total_f))
+                                return
+                        for neighbor, weight in self.graph.get(current, []):
+                                if neighbor not in visited:
+                                        visited.add(neighbor)
+                                        dfs(neighbor, goal, path + [neighbor], cost + weight, visited)
+                                        visited.remove(neighbor)
+                paths = []
+                dfs(start, goal, [start], 0, {start})
+                for p,f in paths:
+                   print(f"Path: {' -> '.join(p)} | Total cost f(n): {f}")
+
+g = Graph()
+n=int(input("Enter number of nodes:"))
+print("Enter Nodes:")
+for i in range(n):
+        g.add_node(input())
+e=int(input("Enter number of Edges:"))
+print("Enter Edges(u v w): ")
+for i in range(e):
+        u,v,w=input().split()
+        g.add_edge(u,v,int(w))
+#start=input("Enter Start Node: ")
+goal=input("Enter Goal Node: ")
+print("Enter Heuristic cost to goal(",goal,"):")
+for i in range(n):
+        g.add_heuristic(goal,int(input()))
+while True:
+        print("\n--- A* SEARCH MENU ---")
+        print("1. Add Node")
+        print("2. Add Weighted Edge")
+        print("3. Add Heuristic Cost")
+        print("4. Display Graph")
+        print("5. Display Node Adjacency List")
+        print("6. Delete Node")
+        print("7. Delete Edge")
+        print("8. A* Search")
+        print("9. Print All Possible Paths")
+        print("10. Exit")
+        choice = int(input("Enter choice: "))
+        if choice == 1:
+                g.add_node(input("Enter node name: "))
+        elif choice == 2:
+                u = input("Enter node u: ")
+                v = input("Enter node v: ")
+                w = int(input("Enter cost: "))
+                g.add_edge(u, v, w)
+        elif choice == 3:
+                node = input("Enter node: ")
+                h = int(input("Enter heuristic value: "))
+                g.add_heuristic(node, h)
+        elif choice == 4:
+                g.display_graph()
+        elif choice == 5:
+                g.display_node_adj(input("Enter node: "))
+        elif choice == 6:
+                g.delete_node(input("Enter node: "))
+        elif choice == 7:
+                u = input("Enter node u: ")
+                v = input("Enter node v: ")
+                g.delete_edge(u, v)
+        elif choice == 8:
+                start = input("Enter start node: ")
+                #goal = input("Enter goal node: ")
+                path, cost = g.a_star(start, goal)
+                if path:
+                        print("\nOptimal Path:", " -> ".join(path))
+                        print("Total Cost:", cost)
+                else:
+                        print("Goal not reachable.")
+        elif choice == 9:
+                start = input("Enter start node: ")
+                goal = input("Enter goal node: ")
+                print("\nAll Possible Paths:")
+                paths = g.all_paths(start, goal)
+                #for p in paths:
+                #       print(" -> ".join(p))
+        elif choice == 10:
+                print("Exiting...")
+                break
+        else:
+             print("Invalid choice.")
+[23bcs117@mepcolinux exp2] 
+f nodes:7
+Enter Nodes:
+S
+A
+B
+C
+G
+E
+P
+Enter number of Edges:10
+Enter Edges(u v w):
+S P 2
+P E 4
+E G 3
+C G 4
+B C 2
+B E 1
+P B 1
+A B 5
+A C 10
+A S 3
+Enter Goal Node: G
+Enter Heuristic cost to goal( G ):
+0
+9
+4
+5
+8
+3
+5
+
+--- A* SEARCH MENU ---
+1. Add Node
+2. Add Weighted Edge
+3. Add Heuristic Cost
+4. Display Graph
+5. Display Node Adjacency List
+6. Delete Node
+7. Delete Edge
+8. A* Search
+9. Print All Possible Paths
+10. Exit
+Enter choice: 8
+Enter start node: S
+
+A* Search (Fringe at each step):
+Expand: S, g=0, f=0
+Fringe: []
+Expand: P, g=2, f=2
+Fringe: [('A', 3)]
+Expand: A, g=3, f=3
+Fringe: [('B', 3), ('S', 4), ('E', 6)]
+Expand: B, g=3, f=3
+Fringe: [('S', 4), ('S', 6), ('E', 6), ('B', 8), ('C', 13)]
+Expand: E, g=4, f=4
+Fringe: [('P', 4), ('S', 6), ('S', 4), ('A', 8), ('C', 13), ('E', 6), ('C', 5), ('B', 8)]
+Expand: P, g=4, f=4
+Fringe: [('S', 4), ('B', 5), ('C', 5), ('A', 8), ('S', 6), ('E', 6), ('G', 12), ('B', 8), ('P', 8), ('C', 13)]
+Expand: S, g=4, f=4
+Fringe: [('B', 5), ('S', 6), ('C', 5), ('A', 8), ('C', 13), ('E', 6), ('G', 12), ('B', 8), ('P', 8)]
+Expand: B, g=5, f=5
+Fringe: [('C', 5), ('S', 6), ('E', 6), ('A', 8), ('C', 13), ('P', 8), ('G', 12), ('B', 8)]
+Expand: C, g=5, f=5
+Fringe: [('E', 6), ('S', 6), ('B', 8), ('A', 8), ('C', 13), ('P', 8), ('G', 12)]
+Expand: E, g=6, f=6
+Fringe: [('S', 6), ('B', 7), ('B', 8), ('A', 8), ('C', 13), ('P', 8), ('G', 12), ('G', 14), ('A', 15)]
+Expand: S, g=6, f=6
+Fringe: [('B', 7), ('A', 8), ('B', 8), ('G', 14), ('C', 13), ('P', 8), ('G', 12), ('A', 15)]
+Expand: B, g=7, f=7
+Fringe: [('A', 8), ('C', 13), ('B', 8), ('G', 14), ('A', 15), ('P', 8), ('G', 12)]
+Expand: A, g=8, f=8
+Fringe: [('B', 8), ('C', 13), ('P', 8), ('G', 14), ('A', 15), ('G', 12)]
+Expand: B, g=8, f=8
+Fringe: [('P', 8), ('C', 13), ('G', 12), ('G', 14), ('A', 15)]
+Expand: P, g=8, f=8
+Fringe: [('G', 12), ('C', 13), ('A', 15), ('G', 14)]
+Expand: G, g=7, f=12
+Fringe: [('C', 13), ('G', 14), ('A', 15)]
+
+Optimal Path: S -> P -> B -> E -> G
+Total Cost: 7
+
+--- A* SEARCH MENU ---
+1. Add Node
+2. Add Weighted Edge
+3. Add Heuristic Cost
+4. Display Graph
+5. Display Node Adjacency List
+6. Delete Node
+7. Delete Edge
+8. A* Search
+9. Print All Possible Paths
+10. Exit
+Enter choice: 9
+Enter start node: S
+Enter goal node: G
+
+All Possible Paths:
+Path: S -> P -> E -> G | Total cost f(n): 14
+Path: S -> P -> E -> B -> C -> G | Total cost f(n): 18
+Path: S -> P -> E -> B -> A -> C -> G | Total cost f(n): 31
+Path: S -> P -> B -> C -> G | Total cost f(n): 14
+Path: S -> P -> B -> E -> G | Total cost f(n): 12
+Path: S -> P -> B -> A -> C -> G | Total cost f(n): 27
+Path: S -> A -> B -> C -> G | Total cost f(n): 19
+Path: S -> A -> B -> E -> G | Total cost f(n): 17
+Path: S -> A -> B -> P -> E -> G | Total cost f(n): 21
+Path: S -> A -> C -> G | Total cost f(n): 22
+Path: S -> A -> C -> B -> E -> G | Total cost f(n): 24
+Path: S -> A -> C -> B -> P -> E -> G | Total cost f(n): 28
+
+--- A* SEARCH MENU ---
+1. Add Node
+2. Add Weighted Edge
+3. Add Heuristic Cost
+4. Display Graph
+5. Display Node Adjacency List
+6. Delete Node
+7. Delete Edge
+8. A* Search
+9. Print All Possible Paths
+10. Exit
+Enter choice: 10
+Exiting...
+[23bcs112@mepcolinux ex2]$exit
+exit
+
+Script done on Tue Feb  3 12:31:12 2026

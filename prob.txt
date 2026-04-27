@@ -1,0 +1,143 @@
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 1
+
+==============================
+1) SIMPLE PROBABILITY
+==============================
+Choose problem type:
+1. Two Coins
+2. Two Dice
+Enter choice (1/2): 1
+
+Available events for Two Coins:
+1. At least one Head
+2. Exactly one Head
+3. Both Heads
+4. At least one Tail
+5. Both Tails
+Enter event choice (1-5): 1
+
+Sample Space = ['HH', 'HT', 'TH', 'TT']
+Favorable Outcomes = ['HH', 'HT', 'TH']
+P(At least one Head) = 3/4 = 0.750000
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 1
+
+==============================
+1) SIMPLE PROBABILITY
+==============================
+Choose problem type:
+1. Two Coins
+2. Two Dice
+Enter choice (1/2): 2
+
+Available events for Two Dice:
+1. Sum = k
+2. Doubles
+3. At least one 6
+4. Sum >= k
+5. Sum <= k
+Enter event choice (1-5): 3
+
+Total Outcomes = 36
+Favorable Outcomes = [(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 1), (6, 2), (6, 3), (6, 4), (6, 5), (6, 6)]
+P(At least one 6) = 11/36 = 0.305556
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 2
+
+==============================
+2) FULL JOINT DISTRIBUTION
+==============================
+Enter number of variables (max 3): 3
+Enter variable 1 name: rain
+Enter possible values for rain separated by space (e.g. T F): T F
+Enter variable 2 name: sprinkler
+Enter possible values for sprinkler separated by space (e.g. T F): T F
+Enter variable 3 name: grasswet
+Enter possible values for grasswet separated by space (e.g. T F): T F
+
+Enter probability for each assignment:
+P(rain=T, sprinkler=T, grasswet=T) = 0.2
+P(rain=T, sprinkler=T, grasswet=F) = 0.05
+P(rain=T, sprinkler=F, grasswet=T) = 0.25
+P(rain=T, sprinkler=F, grasswet=F) = 0.10
+P(rain=F, sprinkler=T, grasswet=T) = 0.15
+P(rain=F, sprinkler=T, grasswet=F) = 0.05
+P(rain=F, sprinkler=F, grasswet=T) = 0.10
+P(rain=F, sprinkler=F, grasswet=F) = 0.10
+
+Total probability entered = 1.000000
+
+Full Joint Probability Table:
+------------------------------------------------------------
+rain | sprinkler | grasswet | Probability
+------------------------------------------------------------
+T | T | T | 0.200000
+T | T | F | 0.050000
+T | F | T | 0.250000
+T | F | F | 0.100000
+F | T | T | 0.150000
+F | T | F | 0.050000
+F | F | T | 0.100000
+F | F | F | 0.100000
+------------------------------------------------------------
+
+==============================
+3) KB QUERIES
+==============================
+
+Query Types:
+1. Marginal Probability   P(A)
+2. Conditional Probability P(A|B)
+3. Bayes Rule              P(A|B)
+4. Exit
+Enter choice (1/2/3/4): 1
+Enter event A (e.g. Rain=T or Rain=T,GrassWet=T): rain=T
+P(rain=T) = 0.600000
+Enter choice (1/2/3/4): 1
+Enter event A (e.g. Rain=T or Rain=T,GrassWet=T): grasswet=T
+P(grasswet=T) = 0.700000
+Enter choice (1/2/3/4): 1
+Enter event A (e.g. Rain=T or Rain=T,GrassWet=T): rain=T,grasswet=T
+P(rain=T,grasswet=T) = 0.450000
+Enter choice (1/2/3/4): 3
+Enter event A (e.g. Rain=T): grasswet=T
+Enter event B (e.g. GrassWet=T): rain=T
+P(grasswet=T | rain=T) using Bayes Rule = 0.750000
+Enter choice (1/2/3/4): 3
+Enter event A (e.g. Rain=T): sprinkler=T
+Enter event B (e.g. GrassWet=T): grasswet=T
+P(sprinkler=T | grasswet=T) using Bayes Rule = 0.500000
+Enter choice (1/2/3/4): 3
+Enter event A (e.g. Rain=T): rain=T
+Enter event B (e.g. GrassWet=T): grasswet=T
+P(rain=T | grasswet=T) using Bayes Rule = 0.642857
+Enter choice (1/2/3/4): 4
+Exiting KB query section.
+
+============================================
+JOINT PROBABILITY / SIMPLE PROBABILITY / BAYES
+==============================================
+1. Simple Probability (User Input)
+2. Full Joint Distribution + Bayes Rule
+3. Exit
+Enter your choice: 3
+Program exited.
+[23bcs112@mepcolinux sem6]$

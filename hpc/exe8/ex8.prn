@@ -1,0 +1,193 @@
+Script started on Wednesday 08 April 2026 03:18:11 PM IST
+[?1034h[23bcs112@mepcolinux exe8]$cat matrix.c
+#include<stdio.h>
+#include<stdlib.h>
+#include<omp.h>
+int main()
+{
+   printf("----------Mirror Matix----------------\n");;
+   int a[3][3],res[3][3],i,j,r,c;
+   printf("Enter the size:");
+   scanf("%d",&r);
+   for(i=0;i<r;i++)
+   {
+      for(j=0;j<r;j++){
+	 scanf("%d",&a[i][j]);
+      }
+   }
+   c=r-1;
+   #pragma omp parallel
+      for(i=0;i<r;i++)
+      {
+	 for(j=0;j<r;j++)
+	 {
+	    res[i][j]=a[i][c];
+	    c=c-1;
+	 }
+	 c=r-1;
+      }
+   printf("Result:\n");
+   for (i=0;i<r;i++)
+   {
+      for(j=0;j<r;j++)
+      {
+	 printf("%d\t",res[i][j]);
+      }
+      printf("\n");
+   }
+   return 0;
+}
+
+[23bcs112@mepcolinux exe8]$./mat
+----------Mirror Matix----------------
+Enter the size:3
+3 2 1
+4 5 6
+3 2 4
+Result:
+1	2	3	
+6	5	4	
+4	2	3	
+[23bcs112@mepcolinux exe8]$cat mini.c
+#include<stdio.h>
+#include<stdlib.h>
+#include<omp.h>
+int main()
+{
+   printf("---------Running minimum in the array-----------\n");;
+   int i,j,r,c,n;
+   printf("Enter the size of an array:");
+   scanf("%d",&n);
+   int a[n];
+   int min;
+   for(i=0;i<n;i++)
+   {
+      scanf("%d",&a[i]);
+   }
+   min=a[0];
+   int res[n];
+   res[0]=a[0];
+   #pragma omp parallel
+      for(i=0;i<n;i++)
+      {
+	 if(a[i]<min)
+	 {
+	    min=a[i];
+	 }
+	 res[i]=min;
+      }
+   printf("Result Array:\n");
+   for (i=0;i<n;i++)
+   {
+      printf("%d\t",res[i]);
+      
+   }
+   printf("\n-----------------------------------------------------------------\n");
+   return 0;
+}
+
+[23bcs112@mepcolinux exe8]$./m
+---------Running minimum in the array-----------
+Enter the size of an array:5
+3
+1
+7
+9
+6
+Result Array:
+3	1	1	1	1	
+-----------------------------------------------------------------
+[23bcs112@mepcolinux exe8]$cat const.c
+#include<stdio.h>
+#include<stdlib.h>
+#include<omp.h>
+int main()
+{
+   printf("------------Add the constant to the array----------------\n");
+   int i,j,r,c,n;
+   printf("Enter the size of an array:");
+   scanf("%d",&n);
+   int a[n];
+   printf("Enter the array 1 elements:\n");
+   for(i=0;i<n;i++)
+   {
+      scanf("%d",&a[i]);
+   }
+   int res[n];
+   #pragma omp parallel
+      for(i=0;i<n;i++)
+      {
+	 res[i]=a[i]+10;
+      }
+   printf("Result Array after add with constant(10):\n");
+   for (i=0;i<n;i++)
+   {
+      printf("%d\t",res[i]);
+      
+   }
+   printf("\n-----------------------------------------------------------------\n");
+   return 0;
+}
+
+
+[23bcs112@mepcolinux exe8]$./c
+------------Add the constant to the array----------------
+Enter the size of an array:5
+Enter the array 1 elements:
+1 2 3 4 5
+Result Array after add with constant(10):
+11	12	13	14	15	
+-----------------------------------------------------------------
+[23bcs112@mepcolinux exe8]$cat sum.c
+#include<stdio.h>
+#include<stdlib.h>
+#include<omp.h>
+int main()
+{
+   printf("----------Sum of the two array---------\n");
+   int i,j,r,c,n;
+   printf("Enter the size of an array:");
+   scanf("%d",&n);
+   int a[n];
+   int b[n];
+   printf("Enter the array 1 elements:\n");
+   for(i=0;i<n;i++)
+   {
+      scanf("%d",&a[i]);
+   }
+   printf("Enter the array 2 elements:\n");
+   for (i=0;i<n;i++)
+   {
+      scanf("%d",&b[i]);
+   }
+   int res[n];
+   #pragma omp parallel
+      for(i=0;i<n;i++)
+      {
+	 res[i]=a[i]+b[i];
+      }
+   printf("Result Array:\n");
+   for (i=0;i<n;i++)
+   {
+      printf("%d\t",res[i]);
+      
+   }
+   printf("\n-----------------------------------------------------------------\n");
+   return 0;
+}
+
+
+[23bcs112@mepcolinux exe8]$./s
+----------Sum of the two array---------
+Enter the size of an array:5
+Enter the array 1 elements:
+2 3 6 5 1
+Enter the array 2 elements:
+1 2 3 4 5
+Result Array:
+3	5	9	9	6	
+-----------------------------------------------------------------
+[23bcs112@mepcolinux exe8]$exit
+exit
+
+Script done on Wednesday 08 April 2026 03:21:03 PM IST

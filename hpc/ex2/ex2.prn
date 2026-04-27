@@ -1,0 +1,207 @@
+Script started on Wednesday 04 February 2026 04:11:42 PM IST
+[23bcs112@mepcolinux ex2]$cat head.h
+//head.h
+#include<stdio.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<time.h>
+
+void add(int *a, int *b, int *c, int m, int n){
+	for(int i=0;i<m*n;i++){
+		c[i] = a[i] + b[i];
+	}
+	if (m < 5 && n < 5) {
+		printf("Result (A + B):\n");
+		for(int i=0; i<m; i++){
+			for(int j=0; j<n; j++){
+				printf("%d\t", c[i*n+j]);
+			}
+			printf("\n");
+		}
+	}
+}
+
+void sub(int *a, int *b, int *c, int m, int n){
+        for(int i=0;i<m*n;i++){
+                c[i] = a[i] - b[i];
+        }
+	if (m < 5 && n < 5) {
+		printf("Result (A - B):\n");
+		for(int i=0; i<m; i++){
+			for(int j=0; j<n; j++){
+				printf("%d\t", c[i*n+j]);
+			}
+			printf("\n");
+		}
+	}
+}
+
+void mul(int *a, int *b, int *c, int m, int n, int p){
+	for(int i=0;i<m;i++){
+		for(int j=0;j<p;j++){
+			c[i*p+j] = 0;
+			for(int k=0;k<n;k++){
+				c[i*p+j] += a[i*n+k] * b[k*p+j];
+			}
+		}
+	}
+	if (m < 5 && p < 5) {
+		printf("Result (A × B):\n");
+		for(int i=0; i<m; i++){
+			for(int j=0; j<p; j++){
+				printf("%d\t", c[i*p+j]);
+			}
+			printf("\n");
+		}
+	}
+}
+
+void trans(int *a, int *b, int m, int n){
+	int x = 0;
+	for(int i=0;i<m;i++){
+		int temp = i;
+		b[x++] = a[temp];
+		for(int j=0;j<n-1;j++){
+			b[x++] = a[temp+n];
+			temp+=n;
+		}
+	}
+	if (m < 5 && n < 5) {
+		printf("Result (Transpose of A):\n");
+		for(int i=0; i<n; i++){
+			for(int j=0; j<m; j++){
+				printf("%d\t", b[i*m+j]);
+			}
+			printf("\n");
+		}
+	}
+}
+
+double calctime(struct timespec t1, struct timespec t2){
+	return (t2.tv_sec - t1.tv_sec) + (t2.tv_nsec - t1.tv_nsec)/1e9;
+}
+[23bcs112@mepcolinux ex2]$cat serial.c
+#include<stdio.h>
+#include "head.h"
+
+int main(){
+	int m;
+	printf("Enter a Dimension : ");
+	scanf("%d",&m);
+
+	int m1 = m*m;
+	
+	int *a = (int *)malloc(sizeof(int)*m1);
+	int *b = (int *)malloc(sizeof(int)*m1);
+	int *c = (int *)malloc(sizeof(int)*m1);
+
+	srand(time(0));
+	for(int i=0;i<m1;i++){
+		a[i] = 10 + rand()%90;
+		b[i] = 10 + rand()%90;
+	}
+	
+	struct timespec t1,t2;
+
+	clock_gettime(CLOCK_MONOTONIC,&t1);
+	
+	add(a,b,c,m,m);
+	sub(a,b,c,m,m);
+	mul(a,b,c,m,m,m);
+	trans(a,c,m,m);
+	
+	clock_gettime(CLOCK_MONOTONIC, &t2);
+
+	printf("Serial Execution Time -> %lf",calctime(t1,t2));
+	return 0;
+}
+[23bcs112@mepcolinux ex2]$cat parallel.c
+// parallel_fork.c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/wait.h>
+#include <time.h>
+#include "head.h"
+
+int main() {
+    int m;
+    printf("Enter a Dimension : ");
+    scanf("%d", &m);
+
+    int m1 = m * m;
+
+    // Shared memory: a[m1], b[m1], c[m1], + 4 double slots for per-op times
+    size_t sz = 3 * m1 * sizeof(int) + 4 * sizeof(double);
+    int sid = shmget(IPC_PRIVATE, sz, IPC_CREAT | 0666);
+    void *mem = shmat(sid, 0, 0);
+
+    int *a = (int *)mem;
+    int *b = a + m1;
+    int *c = b + m1;
+    double *times = (double *)(c + m1); // times[0]=add, [1]=sub, [2]=mul, [3]=trans
+
+    srand(time(NULL));
+    for (int i = 0; i < m1; i++) {
+        a[i] = 10 + rand() % 90;
+        b[i] = 10 + rand() % 90;
+    }
+
+    struct timespec t1, t2;
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+
+    // Fork 4 children — one per operation
+    pid_t pids[4];
+    for (int op = 0; op < 4; op++) {
+        pids[op] = fork();
+        if (pids[op] == 0) {
+            struct timespec st, en;
+            clock_gettime(CLOCK_MONOTONIC, &st);
+
+            switch (op) {
+                case 0: add(a, b, c, m, m); break;
+                case 1: sub(a, b, c, m, m); break;
+                case 2: mul(a, b, c, m, m, m); break;
+                case 3: trans(a, c, m, m); break;
+            }
+
+            clock_gettime(CLOCK_MONOTONIC, &en);
+            times[op] = calctime(st, en);
+            exit(0);
+        }
+    }
+
+    // Wait for all
+    for (int i = 0; i < 4; i++) {
+        wait(NULL);
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &t2);
+    double t_par = 0;
+    for (int i = 0; i < 4; i++) {
+        if (times[i] > t_par) t_par = times[i];
+    }
+
+    printf("Parallel (fork) Execution Time -> %lf\n", t_par);
+
+    shmdt(mem);
+    shmctl(sid, IPC_RMID, NULL);
+    return 0;
+}
+[23bcs112@mepcolinux ex2]$./par
+Enter a Dimension : 5
+Parallel (fork) Execution Time -> 0.000012
+[23bcs112@mepcolinux ex2]$./ser
+Enter a Dimension : 5
+Serial Execution Time -> 0.000005[23bcs112@mepcolinux ex2]$./par
+Enter a Dimension : 100
+Parallel (fork) Execution Time -> 0.013492
+[23bcs112@mepcolinux ex2]$./ser
+Enter a Dimension : 100
+Serial Execution Time -> 0.014059[23bcs112@mepcolinux ex2]$exit
+exit
+
+Script done on Wednesday 04 February 2026 04:12:34 PM IST

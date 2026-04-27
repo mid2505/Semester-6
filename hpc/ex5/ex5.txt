@@ -1,0 +1,108 @@
+III-B2@gbl:~/23bcs112$ cat ex4.c
+#include <mpi.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    char name[50];
+    int roll;
+    float mark;
+    char grade;
+} Student;
+
+char calc_grade(float m) {
+    return (m >= 90) ? 'A' : (m >= 75) ? 'B' : (m >= 50) ? 'C' : (m >= 35) ? 'D' : 'F';
+}
+
+int main() {
+    int r, sz, n = 0, *cnts = NULL, *disp = NULL;
+    MPI_Datatype MPI_STU;
+    
+    MPI_Init(NULL, NULL);
+    MPI_Comm_rank(MPI_COMM_WORLD, &r);
+    MPI_Comm_size(MPI_COMM_WORLD, &sz);
+
+    Student tmp, *stu = NULL, *lstu;
+    int blk[4] = {50, 1, 1, 1};
+    MPI_Aint adr[4];
+    MPI_Datatype typ[4] = {MPI_CHAR, MPI_INT, MPI_FLOAT, MPI_CHAR};
+
+    MPI_Get_address(&tmp, &adr[0]);
+    MPI_Get_address(&tmp.roll, &adr[1]);
+    MPI_Get_address(&tmp.mark, &adr[2]);
+    MPI_Get_address(&tmp.grade, &adr[3]);
+    
+    for (int i = 1; i < 4; i++) adr[i] -= adr[0];
+    adr[0] = 0;
+
+    MPI_Type_create_struct(4, blk, adr, typ, &MPI_STU);
+    MPI_Type_commit(&MPI_STU);
+
+    if (r == 0) {
+        FILE *f = fopen("in.txt", "r");
+        stu = malloc(100 * sizeof(Student));
+        while (fscanf(f, "%s %d %f", stu[n].name, &stu[n].roll, &stu[n].mark) == 3) n++;
+        fclose(f);
+        
+        cnts = malloc(sz * sizeof(int));
+        disp = malloc(sz * sizeof(int));
+        int base = n / sz, rem = n % sz;
+        
+        for (int i = 0, d = 0; i < sz; i++) {
+            cnts[i] = base + (i < rem ? 1 : 0);
+            disp[i] = d;
+            d += cnts[i];
+        }
+    }
+
+    MPI_Bcast(&n, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    int lcnt = (r == 0) ? cnts[r] : 0;
+    MPI_Scatter(cnts, 1, MPI_INT, &lcnt, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    
+    lstu = malloc(lcnt * sizeof(Student));
+    MPI_Scatterv(stu, cnts, disp, MPI_STU, lstu, lcnt, MPI_STU, 0, MPI_COMM_WORLD);
+
+    for (int i = 0; i < lcnt; i++) lstu[i].grade = calc_grade(lstu[i].mark);
+
+    MPI_Gatherv(lstu, lcnt, MPI_STU, stu, cnts, disp, MPI_STU, 0, MPI_COMM_WORLD);
+
+    if (r == 0) {
+        FILE *out = fopen("out.txt", "w");
+        for (int i = 0; i < n; i++)
+            fprintf(out, "%s %d %.2f %c\n", stu[i].name, stu[i].roll, stu[i].mark, stu[i].grade);
+        fclose(out);
+        free(stu);
+        free(cnts);
+        free(disp);
+    }
+
+    free(lstu);
+    MPI_Type_free(&MPI_STU);
+    MPI_Finalize();
+    return 0;
+}
+III-B2@gbl:~/23bcs112$ cat in.txt
+uranium 1 67
+plutonium 2 35
+cadmium 3 98
+neon 4 87
+mercury 5 78
+titanium 6 99
+iodine 7 49
+bromine 8 58
+barium 9 81
+xenon 10 61
+III-B2@gbl:~/23bcs112$ mpiexec -np 4 ./a.out
+III-B2@gbl:~/23bcs112$ cat out.txt
+uranium 1 67.00 C
+plutonium 2 35.00 D
+cadmium 3 98.00 A
+neon 4 87.00 B
+mercury 5 78.00 B
+titanium 6 99.00 A
+iodine 7 49.00 D
+bromine 8 58.00 C
+barium 9 81.00 B
+xenon 10 61.00 C
+III-B2@gbl:~/23bcs112$ exit
+

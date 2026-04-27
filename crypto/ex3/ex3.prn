@@ -1,0 +1,186 @@
+Script started on Sat Mar 14 15:38:03 2026
+[?1034h[23bcs112@mepcolinux ex3]$cat primtest.py 
+import random
+import math
+def euclidean_primality(n):
+    print("\n--- Euclidean Method (GCD-based) ---")
+    is_prime = True
+    if n < 2:
+        print("No numbers >1 to test. Not prime.")
+        return False
+    for i in range(2, n):
+        g = math.gcd(n, i)
+        print(f"gcd({n}, {i}) = {g}")
+        if g > 1:
+            is_prime = False
+    return is_prime
+
+def fermat_primality(n, k=3):
+    print("\n--- Fermat Primality Test ---")
+
+    if n < 4:
+        print(f"No valid 'a' exists for n = {n} (range 2 to n-2 is empty).")
+        print("Algorithm cannot proceed.")
+        return n > 1
+
+    is_prime = True
+    for t in range(1, k + 1):
+        a = random.randint(2, n - 2)
+        value = pow(a, n - 1, n)
+        print(f"Trial {t}: a = {a}")
+        print(f"{a}^{n-1} mod {n} = {value}")
+        if value != 1:
+            is_prime = False
+    return is_prime
+def miller_rabin_primality(n, k=3):
+    print("\n--- MillerRabin Primality Test ---")
+
+    if n < 4:
+        print(f"n - 1 = {n-1} Ã— 2^0")
+        print("No valid random base 'a' exists.")
+        print("Algorithm cannot proceed.")
+        return n > 1
+
+    # Write n-1 = d * 2^r
+    d = n - 1
+    r = 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    print(f"n - 1 = {d} * 2^{r}")
+
+    is_prime = True
+    for t in range(1, k + 1):
+        a = random.randint(2, n - 2)
+        print(f"\nTrial {t}: a = {a}")
+        x = pow(a, d, n)
+        print(f"x = {a}^{d} mod {n} = {x}")
+
+        if x == 1 or x == n - 1:
+            print("Passed initial condition")
+            continue
+
+        witness_found = True
+        for i in range(r - 1):
+            x = pow(x, 2, n)
+            print(f"x squared = {x}")
+            if x == n - 1:
+                witness_found = False
+                break
+
+        if witness_found:
+            print("Witness found -> composite")
+            is_prime = False
+    return is_prime
+def main():
+    try:
+        n = int(input("Enter number to test primality: "))
+    except ValueError:
+        print("Invalid input! Please enter an integer.")
+        return
+    print("\nChoose Method:")
+    print("1. Euclidean Method")
+    print("2. Fermat Test")
+    print("3. MillerRabin Test")
+    choice = input("Enter choice (1/2/3): ")
+    if choice == "1":
+        result = euclidean_primality(n)
+        method = "Euclidean Method"
+    elif choice == "2":
+        result = fermat_primality(n)
+        method = "Fermat Test"
+    elif choice == "3":
+        result = miller_rabin_primality(n)
+        method = "MillerRabin Test"
+    else:
+        print("Invalid choice!")
+        return
+    print(f"\nResult using {method}:")
+    if result:
+        print(f"{n} is PRIME")
+    else:
+        print(f"{n} is NOT PRIME")
+
+
+if __name__ == "__main__":
+    main()
+[23bcs112@mepcolinux ex3]$python3 primtest.py 
+Enter number to test primality: 17
+
+Choose Method:
+1. Euclidean Method
+2. Fermat Test
+3. MillerRabin Test
+Enter choice (1/2/3): 1
+
+--- Euclidean Method (GCD-based) ---
+gcd(17, 2) = 1
+gcd(17, 3) = 1
+gcd(17, 4) = 1
+gcd(17, 5) = 1
+gcd(17, 6) = 1
+gcd(17, 7) = 1
+gcd(17, 8) = 1
+gcd(17, 9) = 1
+gcd(17, 10) = 1
+gcd(17, 11) = 1
+gcd(17, 12) = 1
+gcd(17, 13) = 1
+gcd(17, 14) = 1
+gcd(17, 15) = 1
+gcd(17, 16) = 1
+
+Result using Euclidean Method:
+17 is PRIME
+[23bcs112@mepcolinux ex3]$python3 primtest.py 
+Enter number to test primality: 17
+
+Choose Method:
+1. Euclidean Method
+2. Fermat Test
+3. MillerRabin Test
+Enter choice (1/2/3): 2
+
+--- Fermat Primality Test ---
+Trial 1: a = 8
+8^16 mod 17 = 1
+Trial 2: a = 3
+3^16 mod 17 = 1
+Trial 3: a = 2
+2^16 mod 17 = 1
+
+Result using Fermat Test:
+17 is PRIME
+[23bcs112@mepcolinux ex3]$python3 primtest.py 
+Enter number to test primality: 17
+
+Choose Method:
+1. Euclidean Method
+2. Fermat Test
+3. MillerRabin Test
+Enter choice (1/2/3): 3
+
+--- MillerRabin Primality Test ---
+n - 1 = 1 * 2^4
+
+Trial 1: a = 13
+x = 13^1 mod 17 = 13
+x squared = 16
+
+Trial 2: a = 8
+x = 8^1 mod 17 = 8
+x squared = 13
+x squared = 16
+
+Trial 3: a = 12
+x = 12^1 mod 17 = 12
+x squared = 8
+x squared = 13
+x squared = 16
+
+Result using MillerRabin Test:
+17 is PRIME
+[23bcs112@mepcolinux ex3]$exit
+exit
+
+Script done on Sat Mar 14 15:38:42 2026

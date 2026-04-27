@@ -1,0 +1,219 @@
+Script started on Sat Feb 21 16:25:16 2026
+[23bcs112@mepcolinux cr]$cat ex1.txt
+[23bcs112@mepcolinux cr]$cat AffineCipher.java   
+public class AffineCipher {
+    static int gcd(int a, int b) {
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
+    }
+
+    static int modInverse(int a, int m) {
+        a = ((a % m) + m) % m;
+        for (int x = 1; x < m; x++) {
+            if ((a * x) % m == 1) return x;
+        }
+        return -1;
+    }
+
+    static String encrypt(String text, int a, int b, StringBuilder steps) {
+        String up = text.toUpperCase();
+        StringBuilder result = new StringBuilder();
+        steps.append("ENCRYPTION PROCESS:\n");
+        steps.append("Formula: E(x) = ("+a+"x + "+b+") mod 26\n\n");
+        for (int i = 0; i < up.length(); i++) {
+            char ch = up.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                int x = ch - 'A';
+                int encrypted = (a * x + b) % 26;
+                char encChar = (char)(encrypted + 'A');
+                result.append(encChar);
+                steps.append(ch+"("+x+") â†’ ("+a+"Ã—"+x+" + "+b+") mod 26 = "+encrypted+" â†’ "+encChar+"\n");
+            } else {
+                result.append(ch);
+            }
+        }
+        return result.toString();
+    }
+
+    static String decrypt(String text, int a, int b, StringBuilder steps) {
+        String up = text.toUpperCase();
+        StringBuilder result = new StringBuilder();
+        steps.append("DECRYPTION PROCESS:\n");
+        if (gcd(a,26) != 1) {
+            steps.append("Error: Key A must be coprime with 26!\n");
+            return "";
+        }
+        int aInv = modInverse(a, 26);
+        steps.append("Formula: D(y) = "+aInv+"(y - "+b+") mod 26\n");
+        steps.append("Modular inverse of "+a+": "+aInv+"\n\n");
+        for (int i = 0; i < up.length(); i++) {
+            char ch = up.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                int y = ch - 'A';
+                int decrypted = (aInv * (y - b + 26)) % 26;
+                char decChar = (char)(decrypted + 'A');
+                result.append(decChar);
+                steps.append(ch+"("+y+") â†’ "+aInv+"Ã—("+y+" - "+b+") mod 26 = "+decrypted+" â†’ "+decChar+"\n");
+            } else {
+                result.append(ch);
+            }
+        }
+        return result.toString();
+    }
+
+    public static void main(String[] args) {
+        java.util.Scanner sc = new java.util.Scanner(System.in);
+        System.out.print("Enter text: ");
+        String sample = sc.nextLine();
+        System.out.print("Enter key A (must be coprime with 26): ");
+        int a = 0;
+        try { a = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { System.out.println("Invalid A"); sc.close(); return; }
+        System.out.print("Enter key B: ");
+        int b = 0;
+        try { b = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { System.out.println("Invalid B"); sc.close(); return; }
+        StringBuilder stepsEnc = new StringBuilder();
+        String cipher = encrypt(sample, a, b, stepsEnc);
+        System.out.println(cipher);
+        System.out.println(stepsEnc.toString());
+        StringBuilder stepsDec = new StringBuilder();
+        String plain = decrypt(cipher, a, b, stepsDec);
+        System.out.println(plain);
+        System.out.println(stepsDec.toString());
+        sc.close();
+    }
+}
+[23bcs112@mepcolinux cr]$java AffineCipher
+RCLLA OAPLX
+ENCRYPTION PROCESS:
+Formula: E(x) = (5x + 8) mod 26
+
+H(7) ? (5?7 + 8) mod 26 = 17 ? R
+E(4) ? (5?4 + 8) mod 26 = 2 ? C
+L(11) ? (5?11 + 8) mod 26 = 11 ? L
+L(11) ? (5?11 + 8) mod 26 = 11 ? L
+O(14) ? (5?14 + 8) mod 26 = 0 ? A
+W(22) ? (5?22 + 8) mod 26 = 14 ? O
+O(14) ? (5?14 + 8) mod 26 = 0 ? A
+R(17) ? (5?17 + 8) mod 26 = 15 ? P
+L(11) ? (5?11 + 8) mod 26 = 11 ? L
+D(3) ? (5?3 + 8) mod 26 = 23 ? X
+
+HELLO WORLD
+DECRYPTION PROCESS:
+Formula: D(y) = 21(y - 8) mod 26
+Modular inverse of 5: 21
+
+R(17) ? 21?(17 - 8) mod 26 = 7 ? H
+C(2) ? 21?(2 - 8) mod 26 = 4 ? E
+L(11) ? 21?(11 - 8) mod 26 = 11 ? L
+L(11) ? 21?(11 - 8) mod 26 = 11 ? L
+A(0) ? 21?(0 - 8) mod 26 = 14 ? O
+O(14) ? 21?(14 - 8) mod 26 = 22 ? W
+A(0) ? 21?(0 - 8) mod 26 = 14 ? O
+P(15) ? 21?(15 - 8) mod 26 = 17 ? R
+L(11) ? 21?(11 - 8) mod 26 = 11 ? L
+X(23) ? 21?(23 - 8) mod 26 = 3 ? D
+
+[23bcs112@mepcolinux cr]$cat VigenereCipher.java   
+public class VigenereCipher {
+    static String encrypt(String text, String key, StringBuilder steps) {
+        String up = text.toUpperCase();
+        String k = key.toUpperCase().replaceAll("[^A-Z]", "");
+        if (k.length() == 0) return "";
+        StringBuilder result = new StringBuilder();
+        steps.append("ENCRYPTION TABLE:\n");
+        steps.append("Position | Plaintext | Key | Calculation | Ciphertext\n");
+        int keyIndex = 0;
+        for (int i = 0; i < up.length(); i++) {
+            char ch = up.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                int p = ch - 'A';
+                char keyChar = k.charAt(keyIndex % k.length());
+                int kk = keyChar - 'A';
+                int c = (p + kk) % 26;
+                char enc = (char)(c + 'A');
+                result.append(enc);
+                steps.append(String.format("   %2d    |     %c     |  %c  |   %d+%d=%d   |     %c\n", i, ch, keyChar, p, kk, c, enc));
+                keyIndex++;
+            } else {
+                result.append(ch);
+            }
+        }
+        return result.toString();
+    }
+
+    static String decrypt(String text, String key, StringBuilder steps) {
+        String up = text.toUpperCase();
+        String k = key.toUpperCase().replaceAll("[^A-Z]", "");
+        if (k.length() == 0) return "";
+        StringBuilder result = new StringBuilder();
+        steps.append("DECRYPTION TABLE:\n");
+        steps.append("Position | Ciphertext | Key | Calculation | Plaintext\n");
+        int keyIndex = 0;
+        for (int i = 0; i < up.length(); i++) {
+            char ch = up.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                int c = ch - 'A';
+                char keyChar = k.charAt(keyIndex % k.length());
+                int kk = keyChar - 'A';
+                int p = (c - kk + 26) % 26;
+                char dec = (char)(p + 'A');
+                result.append(dec);
+                steps.append(String.format("   %2d    |      %c     |  %c  |  %d-%d=%d   |     %c\n", i, ch, keyChar, c, kk, p, dec));
+                keyIndex++;
+            } else {
+                result.append(ch);
+            }
+        }
+        return result.toString();
+    }
+
+    public static void main(String[] args) {
+        java.util.Scanner sc = new java.util.Scanner(System.in);
+        System.out.print("Enter text: ");
+        String sample = sc.nextLine();
+        System.out.print("Enter keyword: ");
+        String key = sc.nextLine();
+        if (key == null || key.trim().isEmpty()) { System.out.println("Invalid keyword"); sc.close(); return; }
+        StringBuilder se = new StringBuilder();
+        String cipher = encrypt(sample, key, se);
+        System.out.println(cipher);
+        System.out.println(se.toString());
+        StringBuilder sd = new StringBuilder();
+        String plain = decrypt(cipher, key, sd);
+        System.out.println(plain);
+        System.out.println(sd.toString());
+        sc.close();
+    }
+}
+[23bcs112@mepcolinux cr]$javac VigenereCipher.java
+[23bcs112@mepcolinux cr]$java VigenereCipher      
+Enter text: hello
+Enter keyword: jeuu
+QIFFX
+ENCRYPTION TABLE:
+Position | Plaintext | Key | Calculation | Ciphertext
+    0    |     H     |  J  |   7+9=16    |     Q
+    1    |     E     |  E  |   4+4=8     |     I
+    2    |     L     |  U  |   11+20=5   |     F
+    3    |     L     |  U  |   11+20=5   |     F
+    4    |     O     |  J  |   14+9=23   |     X
+
+HELLO
+DECRYPTION TABLE:
+Position | Ciphertext | Key | Calculation | Plaintext
+    0    |      Q     |  J  |  16-9=7     |     H
+    1    |      I     |  E  |  8-4=4      |     E
+    2    |      F     |  U  |  5-20=11    |     L
+    3    |      F     |  U  |  5-20=11    |     L
+    4    |      X     |  J  |  23-9=14    |     O
+
+[23bcs112@mepcolinux cr]$
+[23bcs112@mepcolinux cr]$exit
+exit
+
+Script done on Sat Feb 21 16:25:19 2026

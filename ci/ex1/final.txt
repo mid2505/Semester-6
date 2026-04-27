@@ -1,0 +1,492 @@
+import heapq
+from collections import deque
+
+class Graph:
+    def __init__(self):
+        self.graph = {}
+
+    def add_node(self, node):
+        if node not in self.graph:
+            self.graph[node] = []
+            print(f"Node '{node}' added.")
+            return 1
+        else:
+            print(f"Node '{node}' already exists.")
+            return 0
+
+    def delete_node(self, node):
+        if node in self.graph:
+            del self.graph[node]
+            for other_node in self.graph:
+                self.graph[other_node] = [(nbr, w) for nbr, w in self.graph[other_node] if nbr != node]
+            print(f"Node '{node}' deleted.")
+        else:
+            print(f"Node '{node}' not found.")
+
+    def add_edge(self, node1, node2, weight=1):
+        if node1 not in self.graph or node2 not in self.graph:
+            print("Error: One or both nodes do not exist.")
+            return
+        if any(neighbor == node2 for neighbor, w in self.graph[node1]):
+            print("Edge already exists.")
+            return
+        self.graph[node1].append((node2, weight))
+        self.graph[node2].append((node1, weight))
+        print(f"Edge added between {node1} and {node2} with weight {weight}.")
+
+    def delete_edge(self, node1, node2):
+        if node1 in self.graph and node2 in self.graph:
+            self.graph[node1] = [(nbr, w) for nbr, w in self.graph[node1] if nbr != node2]
+            self.graph[node2] = [(nbr, w) for nbr, w in self.graph[node2] if nbr != node1]
+            print(f"Edge between '{node1}' and '{node2}' deleted.")
+        else:
+            print("Edge or nodes not found.")
+
+    def display_edges(self):
+        print("\nGraph Edges (Adjacency List):")
+        for node, neighbors in self.graph.items():
+            print(f"{node}: {neighbors}")
+
+    def bfs(self, start_node, goal_node):
+        if start_node not in self.graph:
+            print(f"Start node '{start_node}' not in graph.")
+            return
+
+        visited = {start_node}
+        queue = deque([start_node])
+        visited_order = []
+
+        print(f"\nSearching for goal '{goal_node}' starting from '{start_node}'...")
+
+        while queue:
+            print(f"Fringe (queue): {list(queue)}")
+            current_node = queue.popleft()
+            visited_order.append(current_node)
+            print(f"  Exploring node: {current_node}")
+            if current_node == goal_node:
+                print(f"Goal '{goal_node}' found.")
+                print(f"Final visited nodes order: {visited_order}")
+                return True
+
+            for neighbor, _ in self.graph[current_node]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+
+        print(f"Goal node '{goal_node}' was not reachable from '{start_node}'.")
+        print(f"Final visited nodes order: {visited_order}")
+        return False
+
+    def dfs(self, start_node, goal_node):
+        if start_node not in self.graph:
+            print(f"Start node '{start_node}' not in graph.")
+            return
+
+        visited = set()
+        stack = [start_node]
+        visited_order = []
+
+        print(f"\nSearching for goal '{goal_node}' starting from '{start_node}'...")
+
+        while stack:
+            print(f"Fringe (stack): {stack}")
+            current_node = stack.pop()
+
+            if current_node not in visited:
+                visited.add(current_node)
+                visited_order.append(current_node)
+                print(f"  Exploring node: {current_node}")
+
+                if current_node == goal_node:
+                    print(f"Goal '{goal_node}' found.")
+                    print(f"Final visited nodes order: {visited_order}")
+                    return True
+
+                for neighbor, _ in reversed(self.graph[current_node]):
+                    if neighbor not in visited:
+                        stack.append(neighbor)
+
+        print(f"Goal node '{goal_node}' was not reachable from '{start_node}'.")
+        print(f"Final visited nodes order: {visited_order}")
+        return False
+
+    def ucs_search(self, start, goal):
+        pq = [(0, start)]
+        visited = set()
+        parent = {start: None}
+        cost = {start: 0}
+        print("\nUCS Search:")
+        while pq:
+            print("Fringe:", pq)
+            c, u = heapq.heappop(pq)
+            if u in visited:
+                continue
+            print(f"Expanding: {u} (cost={c})")
+            visited.add(u)
+            if u == goal:
+                path = []
+                while u:
+                    path.append(u)
+                    u = parent[u]
+                print("Path:", " -> ".join(reversed(path)))
+                print("Cost:", c)
+                return True
+            for v, w in self.graph[u]:
+                nc = c + w
+                if v not in cost or nc < cost[v]:
+                    cost[v] = nc
+                    parent[v] = u
+                    heapq.heappush(pq, (nc, v))
+        print(f"Goal node '{goal}' was not reachable from '{start}'.")
+        return False
+
+def main():
+    graph = Graph()
+    c = 0
+    nodes = int(input("Enter the number of nodes you want to add initially (e.g., 5): "))
+    while c < nodes:
+        node = input(f"Enter node{c+1} value: ")
+        a = graph.add_node(node)
+        if a == 1:
+            c += 1
+
+    while True:
+        print("\n--- Menu ---")
+        print("1. Add Node")
+        print("2. Delete Node")
+        print("3. Add Edge")
+        print("4. Delete Edge")
+        print("5. Display Edges")
+        print("6. BFS Search")
+        print("7. DFS Search")
+        print("8. UCS Search")
+        print("9. Exit")
+        choice = input("Enter your choice: ")
+        if choice == '1':
+            node = input("Enter node value: ")
+            graph.add_node(node)
+        elif choice == '2':
+            node = input("Enter node value to delete: ")
+            graph.delete_node(node)
+        elif choice == '3':
+            n1 = input("First node: ")
+            n2 = input("Second node: ")
+            w = input("Weight (default 1): ")
+            w = int(w) if w else 1
+            graph.add_edge(n1, n2, w)
+        elif choice == '4':
+            n1 = input("First node: ")
+            n2 = input("Second node: ")
+            graph.delete_edge(n1, n2)
+        elif choice == '5':
+            graph.display_edges()
+        elif choice == '6':
+            start = input("Enter starting node: ")
+            goal = input("Enter goal node: ")
+            graph.bfs(start, goal)
+        elif choice == '7':
+            start = input("Enter starting node: ")
+            goal = input("Enter goal node: ")
+            graph.dfs(start, goal)
+        elif choice == '8':
+            start = input("Enter starting node: ")
+            goal = input("Enter goal node: ")
+            graph.ucs_search(start, goal)
+        elif choice == '9':
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+if __name__ == "__main__":
+    main()
+Enter the number of nodes you want to add initially (e.g., 5): 10
+Enter node1 value: a
+Node 'a' added.
+Enter node2 value: b
+Node 'b' added.
+Enter node3 value: c
+Node 'c' added.
+Enter node4 value: d
+Node 'd' added.
+Enter node5 value: e
+Node 'e' added.
+Enter node6 value: f
+Node 'f' added.
+Enter node7 value: g
+Node 'g' added.
+Enter node8 value: h
+Node 'h' added.
+Enter node9 value: i
+Node 'i' added.
+Enter node10 value: j
+Node 'j' added.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: a
+Second node: b
+Weight (default 1): 2
+Edge added between a and b with weight 2.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: a
+Second node: c
+Weight (default 1): 1
+Edge added between a and c with weight 1.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: b
+Second node: d
+Weight (default 1): 4
+Edge added between b and d with weight 4.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: d
+Second node: e
+Weight (default 1): 1
+Edge added between d and e with weight 1.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: e
+Second node: f
+Weight (default 1): 3
+Edge added between e and f with weight 3.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: f
+Second node: g
+Weight (default 1): 1
+Edge added between f and g with weight 1.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: g
+Second node: j
+Weight (default 1): 5
+Edge added between g and j with weight 5.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: g
+Second node: i
+Weight (default 1): 5
+Edge added between g and i with weight 5.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 3
+First node: e
+Second node: h
+Weight (default 1): 7
+Edge added between e and h with weight 7.
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 6
+Enter starting node: a
+Enter goal node: i
+
+Searching for goal 'i' starting from 'a'...
+Fringe (queue): ['a']
+  Exploring node: a
+Fringe (queue): ['b', 'c']
+  Exploring node: b
+Fringe (queue): ['c', 'd']
+  Exploring node: c
+Fringe (queue): ['d']
+  Exploring node: d
+Fringe (queue): ['e']
+  Exploring node: e
+Fringe (queue): ['f', 'h']
+  Exploring node: f
+Fringe (queue): ['h', 'g']
+  Exploring node: h
+Fringe (queue): ['g']
+  Exploring node: g
+Fringe (queue): ['j', 'i']
+  Exploring node: j
+Fringe (queue): ['i']
+  Exploring node: i
+Goal 'i' found.
+Final visited nodes order: ['a', 'b', 'c', 'd', 'e', 'f', 'h', 'g', 'j', 'i']
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 7
+Enter starting node: a
+Enter goal node: i
+
+Searching for goal 'i' starting from 'a'...
+Fringe (stack): ['a']
+  Exploring node: a
+Fringe (stack): ['c', 'b']
+  Exploring node: b
+Fringe (stack): ['c', 'd']
+  Exploring node: d
+Fringe (stack): ['c', 'e']
+  Exploring node: e
+Fringe (stack): ['c', 'h', 'f']
+  Exploring node: f
+Fringe (stack): ['c', 'h', 'g']
+  Exploring node: g
+Fringe (stack): ['c', 'h', 'i', 'j']
+  Exploring node: j
+Fringe (stack): ['c', 'h', 'i']
+  Exploring node: i
+Goal 'i' found.
+Final visited nodes order: ['a', 'b', 'd', 'e', 'f', 'g', 'j', 'i']
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 8
+Enter starting node: a
+Enter goal node: j
+
+UCS Search:
+Fringe: [(0, 'a')]
+Expanding: a (cost=0)
+Fringe: [(1, 'c'), (2, 'b')]
+Expanding: c (cost=1)
+Fringe: [(2, 'b')]
+Expanding: b (cost=2)
+Fringe: [(6, 'd')]
+Expanding: d (cost=6)
+Fringe: [(7, 'e')]
+Expanding: e (cost=7)
+Fringe: [(10, 'f'), (14, 'h')]
+Expanding: f (cost=10)
+Fringe: [(11, 'g'), (14, 'h')]
+Expanding: g (cost=11)
+Fringe: [(14, 'h'), (16, 'j'), (16, 'i')]
+Expanding: h (cost=14)
+Fringe: [(16, 'i'), (16, 'j')]
+Expanding: i (cost=16)
+Fringe: [(16, 'j')]
+Expanding: j (cost=16)
+Path: a -> b -> d -> e -> f -> g -> j
+Cost: 16
+
+--- Menu ---
+1. Add Node
+2. Delete Node
+3. Add Edge
+4. Delete Edge
+5. Display Edges
+6. BFS Search
+7. DFS Search
+8. UCS Search
+9. Exit
+Enter your choice: 9
+[23bcs112@mepcolinux exp1]$exit
+exit
+
+Script done on Tue Jan 27 11:45:55 2026

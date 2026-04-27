@@ -1,0 +1,242 @@
+Script started on Sat Mar 14 16:06:53 2026
+[?1034h[23bcs112@mepcolinux ex4]$cat AES.java
+import java.util.Scanner;
+
+public class AES {
+    // Standard AES S-Box
+    private static final int[] SBOX = {
+        0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+        0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+        0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+        0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+        0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+        0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+        0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+        0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+        0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+        0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+        0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+        0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+        0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+        0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+        0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+        0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
+    };
+
+    // Helper to print 4x4 matrix
+    private static void printMatrix(String title, int[] state) {
+        System.out.println("\n--- " + title + " ---");
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                System.out.printf("%02x ", state[i + 4 * j]);
+            }
+            System.out.println();
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter 16-char Key: ");
+        String keyStr = sc.nextLine();
+        System.out.print("Enter 16-char Plaintext: ");
+        String plainStr = sc.nextLine();
+
+        int[] state = new int[16];
+        int[] key = new int[16];
+
+        for (int i = 0; i < 16; i++) {
+            state[i] = plainStr.charAt(i);
+            key[i] = keyStr.charAt(i);
+        }
+
+        printMatrix("Initial State", state);
+
+        // 1. AddRoundKey (Initial)
+        for (int i = 0; i < 16; i++) state[i] ^= key[i];
+        printMatrix("After Initial RoundKey", state);
+
+        // 2. SubBytes
+        for (int i = 0; i < 16; i++) state[i] = SBOX[state[i] & 0xFF];
+        printMatrix("After SubBytes", state);
+
+        // 3. ShiftRows
+        int[] temp = state.clone();
+        state[1] = temp[5];  state[5] = temp[9];  state[9] = temp[13]; state[13] = temp[1];
+        state[2] = temp[10]; state[6] = temp[14]; state[10] = temp[2];  state[14] = temp[6];
+        state[3] = temp[15]; state[7] = temp[3];  state[11] = temp[7];  state[15] = temp[11];
+        printMatrix("After ShiftRows", state);
+
+        // 4. Final RoundKey
+        for (int i = 0; i < 16; i++) state[i] ^= key[i];
+        printMatrix("Final Ciphertext State", state);
+
+        System.out.print("\nFinal Hex: ");
+        for (int b : state) System.out.printf("%02x", b);
+        System.out.println();
+        
+        sc.close();
+    }
+}
+
+[23bcs112@mepcolinux ex4]$cat des.java
+import java.util.Scanner;
+
+public class des {
+
+    // --- Permutation Tables ---
+    private static final int[] P10 = {3, 5, 2, 7, 4, 10, 1, 9, 8, 6};
+    private static final int[] P8  = {6, 3, 7, 4, 8, 5, 10, 9};
+    private static final int[] P4  = {2, 4, 3, 1};
+    private static final int[] IP  = {2, 6, 3, 1, 4, 8, 5, 7};
+    private static final int[] IPI = {4, 1, 3, 5, 7, 2, 8, 6};
+    private static final int[] EP  = {4, 1, 2, 3, 2, 3, 4, 1};
+
+    // --- S-Boxes ---
+    private static final String[][] S0 = {
+        {"01", "00", "11", "10"}, {"11", "10", "01", "00"},
+        {"00", "10", "01", "11"}, {"11", "01", "11", "10"}
+    };
+    private static final String[][] S1 = {
+        {"00", "01", "10", "11"}, {"10", "00", "01", "11"},
+        {"11", "00", "01", "00"}, {"10", "01", "00", "11"}
+    };
+
+    // --- Helper Methods ---
+    private static String permute(String input, int[] table) {
+        StringBuilder sb = new StringBuilder();
+        for (int index : table) {
+            sb.append(input.charAt(index - 1));
+        }
+        return sb.toString();
+    }
+
+    private static String leftShift(String bits, int n) {
+        return bits.substring(n) + bits.substring(0, n);
+    }
+
+    private static String xor(String a, String b) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length(); i++) {
+            sb.append(a.charAt(i) == b.charAt(i) ? "0" : "1");
+        }
+        return sb.toString();
+    }
+
+    private static String sbox(String bits, String[][] box) {
+        int row = Integer.parseInt("" + bits.charAt(0) + bits.charAt(3), 2);
+        int col = Integer.parseInt("" + bits.charAt(1) + bits.charAt(2), 2);
+        return box[row][col];
+    }
+
+    // --- Core Logic ---
+    private static String fk(String bits, String key, int round) {
+        String L = bits.substring(0, 4);
+        String R = bits.substring(4, 8);
+        System.out.println("Round " + round + " - Split: L=" + L + ", R=" + R);
+
+        String epR = permute(R, EP);
+        String xored = xor(epR, key);
+        
+        String s0Out = sbox(xored.substring(0, 4), S0);
+        String s1Out = sbox(xored.substring(4, 8), S1);
+        
+        String p4Out = permute(s0Out + s1Out, P4);
+        String resultL = xor(L, p4Out);
+        
+        System.out.println("Round " + round + " - Output: " + resultL + R);
+        return resultL + R;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter 10-bit Key: ");
+        String key = sc.nextLine().trim();
+        System.out.print("Enter 8-bit Plaintext: ");
+        String plain = sc.nextLine().trim();
+
+        // 1. Key Generation
+        System.out.println("\n--- KEY GENERATION ---");
+        String p10Key = permute(key, P10);
+        String L = p10Key.substring(0, 5);
+        String R = p10Key.substring(5, 10);
+        
+        String k1 = permute(leftShift(L, 1) + leftShift(R, 1), P8);
+        String k2 = permute(leftShift(leftShift(L, 1), 2) + leftShift(leftShift(R, 1), 2), P8);
+        System.out.println("K1: " + k1 + "\nK2: " + k2);
+
+        // 2. Encryption
+        System.out.println("\n--- ENCRYPTION ---");
+        String state = permute(plain, IP);
+        System.out.println("After IP: " + state);
+
+        state = fk(state, k1, 1);
+        
+        // Swap
+        state = state.substring(4, 8) + state.substring(0, 4);
+        System.out.println("After Swap: " + state);
+
+        state = fk(state, k2, 2);
+
+        String ciphertext = permute(state, IPI);
+        System.out.println("\nFinal Ciphertext: " + ciphertext);
+        
+        sc.close();
+    }
+}
+
+[23bcs112@mepcolinux ex4]$cat final.txt 
+10-bit Key: 1010101010
+Enter 8-bit Plaintext: 11110000
+
+--- KEY GENERATION ---
+K1: 11100100
+K2: 01010011
+
+--- ENCRYPTION ---
+After IP: 10111000
+Round 1 - Split: L=1011, R=1000
+Round 1 - Output: 11101000
+After Swap: 10001110
+Round 2 - Split: L=1000, R=1110
+Round 2 - Output: 10001110
+
+Final Ciphertext: 01011001
+[23bcs112@mepcolinux ex4]$AES.java
+Enter 16-char Key: qwertyuioplkjhgf  
+Enter 16-char Plaintext: dsamnbvcxzqwerty
+
+--- Initial State ---
+64 6e 78 65 
+73 62 7a 72 
+61 76 71 74 
+6d 63 77 79 
+
+--- After Initial RoundKey ---
+15 1a 17 0f 
+04 1b 0a 1a 
+04 03 1d 13 
+1f 0a 1c 1f 
+
+--- After SubBytes ---
+59 a2 f0 76 
+f2 af 67 a2 
+f2 7b a4 7d 
+c0 67 9c c0 
+
+--- After ShiftRows ---
+59 a2 f0 76 
+af 67 a2 f2 
+a4 7d f2 7b 
+c0 c0 67 9c 
+
+--- Final Ciphertext State ---
+28 d6 9f 1c 
+d8 1e d2 9a 
+c1 08 9e 1c 
+b2 a9 0c fa 
+
+Final Hex: 28d8c1b2d61e08a99fd29e0c1c9a1cfa
+[23bcs112@mepcolinux ex4]$exit
+exit
+
+Script done on Sat Mar 14 16:07:07 2026

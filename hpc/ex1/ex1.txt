@@ -1,0 +1,244 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int main() {
+    int m, n, p, i, j, k;
+
+    printf("Enter rows (m): "); scanf("%d", &m);
+    printf("Enter cols/rows (n): "); scanf("%d", &n);
+    printf("Enter cols (p): "); scanf("%d", &p);
+
+    // Dynamic memory allocation using malloc
+    int *a = (int *)malloc(m * n * sizeof(int));
+    int *b = (int *)malloc(n * p * sizeof(int));
+    int *rs = (int *)malloc(m * p * sizeof(int));
+
+    srand(time(0));
+    for(i=0; i<m*n; i++) a[i] = 10 + rand() % 90;
+    for(i=0; i<n*p; i++) b[i] = 10 + rand() % 90;
+
+    struct timespec t1, t2;
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+
+
+    for(i=0; i<m; i++) {
+        for(j=0; j<p; j++) {
+            rs[i*p+j] = 0;
+            for(k=0; k<n; k++) {
+                rs[i*p+j] += a[i*n+k] * b[k*p+j];
+            }
+        }
+    }
+    if(m<=10 && n<=10 && p<=10)
+    {
+       printf("Matrix A:\n");
+       for(i=0;i<m; i++){
+          for(j=0; j<n; j++){
+             printf("%d\t",a[i*n+j]);
+          }
+          printf("\n");
+       }
+       printf("Matrix B:\n");
+       for(i=0;i<n;i++){
+          for(j=0;j<p;j++){
+             printf("%d\t",b[i*p+j]);
+          }
+          printf("\n");
+       }
+       printf("Multiplication Matrix\n");
+       for(i=0;i<m;i++){
+
+          for(j=0; j<p; j++){
+             printf("%d\t",rs[i*p+j]);
+          }
+          printf("\n");
+       }
+    }
+
+
+    clock_gettime(CLOCK_MONOTONIC, &t2);
+    double t_ser = (t2.tv_sec - t1.tv_sec) + (t2.tv_nsec - t1.tv_nsec) / 1e9;
+
+    printf("\n");
+    printf("\nInput Size: %dx%d multiplied by %dx%d", m, n, n, p);
+    printf("\n");
+    printf("\nSerial Execution Time   : %lf seconds", t_ser);
+    printf("\n");
+
+    free(a); free(b); free(rs);
+    return 0;
+}
+
+[23bcs112@mepcolinux ex1]$./s
+Enter rows (m): 2
+Enter cols/rows (n): 3
+Enter cols (p): 4
+Matrix A:
+53      95      73
+91      74      95
+Matrix B:
+25      46      73      92
+53      35      11      19
+93      46      52      87
+Multiplication Matrix
+13149   9121    8710    13032
+15032   11146   12397   18043
+
+
+Input Size: 2x3 multiplied by 3x4
+
+Serial Execution Time   : 0.000100 seconds
+[23bcs112@mepcolinux ex1]$./s
+Enter rows (m): 1000
+Enter cols/rows (n): 1000
+Enter cols (p): 1000
+
+
+Input Size: 1000x1000 multiplied by 1000x1000
+
+Serial Execution Time   : 16.289197 seconds
+[23bcs112@mepcolinux ex1]$./s
+Enter rows (m): 100
+Enter cols/rows (n): 100
+Enter cols (p): 100
+
+
+Input Size: 100x100 multiplied by 100x100
+
+Serial Execution Time   : 0.014843 seconds
+[23bcs112@mepcolinux ex1]$
+[23bcs112@mepcolinux ex1]$cat parallel.c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/wait.h>
+#include <time.h>
+
+int main() {
+    int m, n, p, i, j, k;
+
+    printf("Enter rows (m): "); scanf("%d", &m);
+    printf("Enter cols/rows (n): "); scanf("%d", &n);
+    printf("Enter cols (p): "); scanf("%d", &p);
+
+    // Shared memory allocation
+    int sz = (m*n + n*p + m*p) * sizeof(int);
+    int sid = shmget(IPC_PRIVATE, sz, IPC_CREAT | 0666);
+    int *mem = shmat(sid, 0, 0);
+
+    int tid = shmget(IPC_PRIVATE, m * sizeof(double), IPC_CREAT | 0666);
+    double *tmem = shmat(tid, 0, 0);
+
+    int *a = mem;
+    int *b = mem + m*n;
+    int *rp = mem + m*n + n*p;
+
+    srand(time(0));
+    for(i=0; i<m*n; i++) a[i] = 10 + rand() % 90;
+    for(i=0; i<n*p; i++) b[i] = 10 + rand() % 90;
+
+    // Parallel Matrix Multiplication using fork
+    for(i=0; i<m; i++) {
+        if(fork() == 0) {
+            struct timespec st, en;
+            clock_gettime(CLOCK_MONOTONIC, &st);
+
+            for(j=0; j<p; j++) {
+                rp[i*p+j] = 0;
+                for(k=0; k<n; k++) {
+                    rp[i*p+j] += a[i*n+k] * b[k*p+j];
+                }
+            }
+
+            clock_gettime(CLOCK_MONOTONIC, &en);
+            tmem[i] = (en.tv_sec - st.tv_sec) + (en.tv_nsec - st.tv_nsec) / 1e9;
+            exit(0);
+        }
+    }
+
+    for(i=0; i<m; i++) wait(NULL);
+
+    double t_par = -1;
+    for(i=0; i<m; i++) {
+        if(t_par < tmem[i]) t_par = tmem[i];
+    }
+    if(m<=10 && n<=10 && p<=10){
+       printf("Matrix A\n");
+       for(i=0;i<m;i++){
+          for(j=0;j<n;j++){
+             printf("%d\t",a[i*n+j]);
+          }
+          printf("\n");
+       }
+       printf("Matrix B\n");
+       for(i=0;i<n;i++){
+          for(j=0;j<p;j++){
+             printf("%d\t",b[i*p+j]);
+          }
+          printf("\n");
+       }
+       printf("Resultant Matrix:\n");
+       for(i=0; i<m; i++){
+          for(j=0; j<p; j++){
+             printf("%d\t",rp[i*p+j]);
+          }
+          printf("\n");
+       }
+    }
+
+
+    printf("\n");
+    printf("\nInput Size: %dx%d multiplied by %dx%d", m, n, n, p);
+    printf("\n");
+    printf("\nParallel Execution Time : %lf seconds", t_par);
+    printf("\n");
+
+    shmdt(mem); shmdt(tmem);
+    shmctl(sid, IPC_RMID, NULL); shmctl(tid, IPC_RMID, NULL);
+
+    return 0;
+}
+
+
+[23bcs112@mepcolinux ex1]$./p
+Enter rows (m): 3
+Enter cols/rows (n): 2
+Enter cols (p): 3
+Matrix A
+71      32
+51      42
+78      86
+Matrix B
+77      20      70
+13      34      26
+Resultant Matrix:
+5883    2508    5802
+4473    2448    4662
+7124    4484    7696
+
+
+Input Size: 3x2 multiplied by 2x3
+
+Parallel Execution Time : 0.000006 seconds
+[23bcs112@mepcolinux ex1]$./p
+Enter rows (m): 1000
+Enter cols/rows (n): 1000
+Enter cols (p): 1000
+
+
+Input Size: 1000x1000 multiplied by 1000x1000
+
+Parallel Execution Time : 0.094880 seconds
+[23bcs112@mepcolinux ex1]$./p
+Enter rows (m): 100
+Enter cols/rows (n): 100
+Enter cols (p): 100
+
+
+Input Size: 100x100 multiplied by 100x100
+
+Parallel Execution Time : 0.002300 seconds

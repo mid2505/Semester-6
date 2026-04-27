@@ -1,0 +1,122 @@
+[23bcs112@mepcolinux EX-1]$cat aff.py
+def mod_inverse(a, m):
+    for i in range(1, m):
+        if (a * i) % m == 1:
+            return i
+    return None
+def affine_encrypt(text, a, b):
+    result = ""
+    for ch in text:
+        if ch.isupper():
+            p = ord(ch) - ord('A')
+            c = (a * p + b) % 26
+            result += chr(c + ord('A'))
+        elif ch.islower():
+            p = ord(ch) - ord('a')
+            c = (a * p + b) % 26
+            result += chr(c + ord('a'))
+        else:
+            result += ch
+
+    return result
+def affine_decrypt(text, a, b):
+    result = ""
+    a_inv = mod_inverse(a, 26)
+    if a_inv is None:
+        return "Invalid value of 'a'"
+    for ch in text:
+        if ch.isupper():
+            c = ord(ch) - ord('A')
+            p = (a_inv * (c - b)) % 26
+            result += chr(p + ord('A'))
+        elif ch.islower():
+            c = ord(ch) - ord('a')
+            p = (a_inv * (c - b)) % 26
+            result += chr(p + ord('a'))
+        else:
+            result += ch
+    return result
+
+msg = input("Enter message: ")
+a = int(input("Enter value of a: "))
+b = int(input("Enter value of b: "))
+encrypted = affine_encrypt(msg, a, b)
+decrypted = affine_decrypt(encrypted, a, b)
+print("Encrypted:", encrypted)
+print("Decrypted:", decrypted)
+[23bcs112@mepcolinux EX-1]$python3 aff.py 
+Enter message: Rohit
+Enter value of a: 3
+Enter value of b: 5
+Encrypted: Evadk
+Decrypted: Rohit
+[23bcs112@mepcolinux EX-1]$python3 aff.py 
+Enter message: playbyrules
+Enter value of a: 13
+Enter value of b: 5
+Encrypted: ssffsfsfsff
+Decrypted: Invalid value of 'a'
+[23bcs112@mepcolinux EX-1]$python3 aff.py 
+Enter message: playbyrulles
+Enter value of a: 11
+Enter value of b: 5
+Encrypted: owfjqjkrwxv
+Decrypted: playbyrules
+[23bcs112@mepcolinux EX-1]$cat vig.py 
+def generate_key(msg, key):
+    key = list(key)
+    if len(msg) == len(key):
+        return key
+    else:
+        for i in range(len(msg) - len(key)):
+            key.append(key[i % len(key)])
+    return "".join(key)
+
+def encrypt_vigenere(msg, key):
+    encrypted_text = []
+    key = generate_key(msg, key)
+    for i in range(len(msg)):
+        char = msg[i]
+        if char.isupper():
+            encrypted_char = chr((ord(char) + ord(key[i]) - 2 * ord('A')) % 26 + ord('A'))
+        elif char.islower():
+            encrypted_char = chr((ord(char) + ord(key[i]) - 2 * ord('a')) % 26 + ord('a'))
+        else:
+            encrypted_char = char
+        encrypted_text.append(encrypted_char)
+    return "".join(encrypted_text)
+
+def decrypt_vigenere(msg, key):
+    decrypted_text = []
+    key = generate_key(msg, key)
+    for i in range(len(msg)):
+        char = msg[i]
+        if char.isupper():
+            decrypted_char = chr((ord(char) - ord(key[i]) + 26) % 26 + ord('A'))
+        elif char.islower():
+            decrypted_char = chr((ord(char) - ord(key[i]) + 26) % 26 + ord('a'))
+        else:
+            decrypted_char = char
+        decrypted_text.append(decrypted_char)
+    return "".join(decrypted_text)
+
+text_to_encrypt = input("Enter text to: ")
+key = input("Enter Keyword: ")
+encrypted_text = encrypt_vigenere(text_to_encrypt, key)
+print(f"Encrypted Text: {encrypted_text}")
+decrypted_text = decrypt_vigenere(encrypted_text, key)
+print(f"Decrypted Text: {decrypted_text}")
+[23bcs112@mepcolinux EX-1]$python3 vig.py 
+Enter text to: Rohit
+Enter Keyword: key
+Encrypted Text: Hsfsx
+Decrypted Text: Rohit
+[23bcs112@mepcolinux EX-1]$python3 vig.py 
+Enter text to: playbyrules
+Enter Keyword: word
+Encrypted Text: lzrbxmixhsj
+Decrypted Text: playbyrules
+[23bcs112@mepcolinux EX-1]$exit
+exit
+
+Script done on Sat Feb 21 15:26:15 2026

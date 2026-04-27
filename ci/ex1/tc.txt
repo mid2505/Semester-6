@@ -1,0 +1,113 @@
+--- TEST CASE (15 buildings) ---
+
+# Step 1: Add all 15 buildings (choice = 1)
+1
+AdminBlock
+1
+Library
+1
+MainGate
+1
+Auditorium
+1
+CSEBlock
+1
+ECEBlock
+1
+MechanicalBlock
+1
+CivilBlock
+1
+PhysicsLab
+1
+ChemistryLab
+1
+MathDept
+1
+Cafeteria
+1
+HostelA
+1
+HostelB
+1
+SportsComplex
+
+# Step 2: Add walkways (choice = 2)
+# (Undirected edges)
+2
+MainGate
+AdminBlock
+2
+MainGate
+Library
+2
+AdminBlock
+Auditorium
+2
+AdminBlock
+CSEBlock
+2
+CSEBlock
+ECEBlock
+2
+ECEBlock
+PhysicsLab
+2
+PhysicsLab
+ChemistryLab
+2
+ChemistryLab
+MathDept
+2
+MathDept
+Library
+2
+Library
+Cafeteria
+2
+Cafeteria
+HostelA
+2
+HostelA
+HostelB
+2
+HostelB
+SportsComplex
+
+# Extra alternate route edges (optional, makes graph more connected)
+2
+Auditorium
+Library
+2
+MechanicalBlock
+CivilBlock
+2
+CivilBlock
+AdminBlock
+2
+MechanicalBlock
+Cafeteria
+
+# Step 3: Display adjacency list (choice = 5)
+5
+
+# Step 4: BFS Search (choice = 6)
+# Start: MainGate
+# Multiple goals: HostelB, SportsComplex
+# BFS should find HostelB first via:
+# MainGate -> Library -> Cafeteria -> HostelA -> HostelB
+6
+MainGate
+HostelB, SportsComplex
+
+# Step 5: BFS Search again (choice = 6)
+# Start: CSEBlock
+# Multiple goals: ChemistryLab, SportsComplex
+# Expected nearest goal: ChemistryLab via:
+# CSEBlock -> ECEBlock -> PhysicsLab -> ChemistryLab
+6
+CSEBlock
+ChemistryLab, SportsComplex
+
+# Step 6: Exit (choice = 7)
+7

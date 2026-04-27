@@ -1,0 +1,473 @@
+[23bcs112@mepcolinux ex3]$cat d.py
+
+def power(a, b, p):
+    """Power function to return value of a^b mod P"""
+    return pow(a, b, p)
+
+
+def is_prime(n):
+    """Simple primality check."""
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    for i in range(3, int(n**0.5) + 1, 2):
+        if n % i == 0:
+            return False
+    return True
+
+
+def find_primitive_roots(p):
+    """Find primitive roots of p for validation."""
+    if not is_prime(p):
+        return []
+
+    phi = p - 1
+    primitive_roots = []
+
+    for g in range(2, p):
+        # Check if g is a primitive root
+        is_primitive = True
+        seen = set()
+        for i in range(1, phi + 1):
+            val = pow(g, i, p)
+            if val in seen:
+                is_primitive = False
+                break
+            seen.add(val)
+            if val == 1 and i != phi:
+                is_primitive = False
+                break
+
+        if is_primitive and len(seen) == phi:
+            primitive_roots.append(g)
+
+    return primitive_roots
+
+
+def diffie_hellman_exchange(P, G, a, b):
+    """
+    Perform Diffie-Hellman key exchange.
+    Returns (result_dict, steps)
+    """
+    steps = []
+
+    # Validate inputs
+    steps.append("=" * 50)
+    steps.append("DIFFIE-HELLMAN KEY EXCHANGE")
+    steps.append("=" * 50)
+    steps.append("")
+
+    # Step 1: Public Parameters
+    steps.append("STEP 1: Public Parameters (Known to Everyone)")
+    steps.append("-" * 50)
+    steps.append("Prime number P = " + str(P))
+
+    if not is_prime(P):
+        steps.append("WARNING: " + str(P) + " is NOT a prime number!")
+        steps.append("For security, P should be a large prime.")
+        steps.append("")
+    else:
+        steps.append("CHECK: " + str(P) + " is prime")
+        steps.append("")
+
+    steps.append("Primitive root G = " + str(G))
+
+    # For small primes, verify G is a primitive root
+    if P < 100 and is_prime(P):
+        roots = find_primitive_roots(P)
+        if G in roots:
+            steps.append("CHECK: " + str(G) + " is a primitive root of " + str(P))
+        else:
+            steps.append("WARNING: " + str(G) + " may not be a primitive root of " + str(P))
+            if roots:
+                steps.append("Valid primitive roots: " + str(roots[:10]))  # Show first 10
+    steps.append("")
+
+    # Step 2: Alice's Private Key and Public Key
+    steps.append("STEP 2: Alice's Private and Public Keys")
+    steps.append("-" * 50)
+    steps.append("Alice chooses private key: a = " + str(a))
+    steps.append("Alice calculates public key: A = G^a mod P")
+    steps.append("A = " + str(G) + "^" + str(a) + " mod " + str(P))
+
+    A = power(G, a, P)
+    steps.append("A = " + str(A))
+    steps.append("")
+    steps.append("CHECK: Alice sends A = " + str(A) + " to Bob (publicly)")
+    steps.append("")
+
+    # Step 3: Bob's Private Key and Public Key
+    steps.append("STEP 3: Bob's Private and Public Keys")
+    steps.append("-" * 50)
+    steps.append("Bob chooses private key: b = " + str(b))
+    steps.append("Bob calculates public key: B = G^b mod P")
+    steps.append("B = " + str(G) + "^" + str(b) + " mod " + str(P))
+
+    B = power(G, b, P)
+    steps.append("B = " + str(B))
+    steps.append("")
+    steps.append("CHECK: Bob sends B = " + str(B) + " to Alice (publicly)")
+    steps.append("")
+
+    # Step 4: Alice Computes Shared Secret
+    steps.append("STEP 4: Alice Computes the Shared Secret")
+    steps.append("-" * 50)
+    steps.append("Alice receives Bob's public key B = " + str(B))
+    steps.append("Alice calculates: K_A = B^a mod P")
+    steps.append("K_A = " + str(B) + "^" + str(a) + " mod " + str(P))
+
+    K_A = power(B, a, P)
+    steps.append("K_A = " + str(K_A))
+    steps.append("")
+
+    # Step 5: Bob Computes Shared Secret
+    steps.append("STEP 5: Bob Computes the Shared Secret")
+    steps.append("-" * 50)
+    steps.append("Bob receives Alice's public key A = " + str(A))
+    steps.append("Bob calculates: K_B = A^b mod P")
+    steps.append("K_B = " + str(A) + "^" + str(b) + " mod " + str(P))
+
+    K_B = power(A, b, P)
+    steps.append("K_B = " + str(K_B))
+    steps.append("")
+
+    # Step 6: Verification
+    steps.append("STEP 6: Verification")
+    steps.append("-" * 50)
+    steps.append("Alice's shared secret: K_A = " + str(K_A))
+    steps.append("Bob's shared secret:   K_B = " + str(K_B))
+    steps.append("")
+
+    if K_A == K_B:
+        steps.append("SUCCESS! Both parties have the same shared secret: " + str(K_A))
+        steps.append("")
+        steps.append("This shared secret can now be used for secure communication!")
+    else:
+        steps.append("ERROR: Shared secrets do not match!")
+
+    steps.append("")
+    steps.append("=" * 50)
+    steps.append("SECURITY NOTE:")
+    steps.append("- Private keys (a, b) remain secret")
+    steps.append("- Public keys (A, B) are transmitted openly")
+    steps.append("- Shared secret is never transmitted")
+    steps.append("=" * 50)
+
+    result = {
+        "P": P,
+        "G": G,
+        "alice_private": a,
+        "bob_private": b,
+        "alice_public": A,
+        "bob_public": B,
+        "shared_secret_alice": K_A,
+        "shared_secret_bob": K_B,
+        "success": K_A == K_B
+    }
+
+    return result, steps
+
+
+if __name__ == "__main__":
+    # Example usage with sample parameters
+    P = 23  # Prime number
+    G = 5   # Primitive root of P
+    a = 6   # Alice's private key
+    b = 15  # Bob's private key
+
+    result, steps = diffie_hellman_exchange(P, G, a, b)
+
+    for step in steps:
+        print(step)
+
+    print("")
+    print("="*50)
+    print("RESULT SUMMARY:")
+    print("="*50)
+    print("P (Prime): " + str(result["P"]))
+    print("G (Primitive Root): " + str(result["G"]))
+    print("Alice's Private Key (a): " + str(result["alice_private"]))
+    print("Bob's Private Key (b): " + str(result["bob_private"]))
+    print("Alice's Public Key (A): " + str(result["alice_public"]))
+    print("Bob's Public Key (B): " + str(result["bob_public"]))
+    print("Shared Secret (Alice): " + str(result["shared_secret_alice"]))
+    print("Shared Secret (Bob): " + str(result["shared_secret_bob"]))
+    print("Exchange Successful: " + str(result["success"]))
+[23bcs112@mepcolinux ex3]$python3 d.py
+==================================================
+DIFFIE-HELLMAN KEY EXCHANGE
+==================================================
+
+STEP 1: Public Parameters (Known to Everyone)
+--------------------------------------------------
+Prime number P = 23
+CHECK: 23 is prime
+
+Primitive root G = 5
+CHECK: 5 is a primitive root of 23
+
+STEP 2: Alice's Private and Public Keys
+--------------------------------------------------
+Alice chooses private key: a = 6
+Alice calculates public key: A = G^a mod P
+A = 5^6 mod 23
+A = 8
+
+CHECK: Alice sends A = 8 to Bob (publicly)
+
+STEP 3: Bob's Private and Public Keys
+--------------------------------------------------
+Bob chooses private key: b = 15
+Bob calculates public key: B = G^b mod P
+B = 5^15 mod 23
+B = 19
+
+CHECK: Bob sends B = 19 to Alice (publicly)
+
+STEP 4: Alice Computes the Shared Secret
+--------------------------------------------------
+Alice receives Bob's public key B = 19
+Alice calculates: K_A = B^a mod P
+K_A = 19^6 mod 23
+K_A = 2
+
+STEP 5: Bob Computes the Shared Secret
+--------------------------------------------------
+Bob receives Alice's public key A = 8
+Bob calculates: K_B = A^b mod P
+K_B = 8^15 mod 23
+K_B = 2
+
+STEP 6: Verification
+--------------------------------------------------
+Alice's shared secret: K_A = 2
+Bob's shared secret:   K_B = 2
+
+SUCCESS! Both parties have the same shared secret: 2
+
+This shared secret can now be used for secure communication!
+
+==================================================
+SECURITY NOTE:
+- Private keys (a, b) remain secret
+- Public keys (A, B) are transmitted openly
+- Shared secret is never transmitted
+==================================================
+
+==================================================
+RESULT SUMMARY:
+==================================================
+P (Prime): 23
+G (Primitive Root): 5
+Alice's Private Key (a): 6
+Bob's Private Key (b): 15
+Alice's Public Key (A): 8
+Bob's Public Key (B): 19
+Shared Secret (Alice): 2
+Shared Secret (Bob): 2
+Exchange Successful: True
+[23bcs112@mepcolinux ex3]$cat r.py
+import math
+
+
+def is_prime_check(n):
+    """Simple primality check."""
+    if n < 2:
+        return False
+    if n < 4:
+        return True
+    if n % 2 == 0:
+        return False
+    for i in range(3, int(n**0.5) + 1, 2):
+        if n % i == 0:
+            return False
+    return True
+
+
+def extended_gcd(a, b):
+    """Extended Euclidean Algorithm to find modular inverse."""
+    if a == 0:
+        return b, 0, 1
+    gcd, x1, y1 = extended_gcd(b % a, a)
+    x = y1 - (b // a) * x1
+    y = x1
+    return gcd, x, y
+
+
+def mod_inverse(e, phi):
+    """Find modular inverse of e mod phi using Extended Euclidean Algorithm."""
+    gcd, x, y = extended_gcd(e, phi)
+    if gcd != 1:
+        raise ValueError("Modular inverse does not exist")
+    return (x % phi + phi) % phi
+
+
+def rsa_encrypt_decrypt(p, q, m):
+    """
+    RSA encryption and decryption.
+    Returns (result_dict, steps)
+    """
+    steps = []
+
+    # Prime check
+    steps.append("p = " + str(p))
+    if is_prime_check(p):
+        steps.append(str(p) + " is Prime [OK]")
+    else:
+        steps.append(str(p) + " is NOT Prime [FAILED]")
+        return None, steps
+
+    steps.append("")
+    steps.append("q = " + str(q))
+    if is_prime_check(q):
+        steps.append(str(q) + " is Prime [OK]")
+    else:
+        steps.append(str(q) + " is NOT Prime [FAILED]")
+        return None, steps
+
+    steps.append("")
+
+    # n = p * q
+    n = p * q
+    steps.append("n = p x q = " + str(p) + " x " + str(q) + " = " + str(n))
+
+    # phi(n)
+    phi = (p - 1) * (q - 1)
+    steps.append("phi(n) = (p-1)(q-1) = (" + str(p) + "-1)(" + str(q) + "-1) = " + str(phi))
+    steps.append("")
+
+    # choose e
+    e = 3
+    while math.gcd(e, phi) != 1:
+        e += 2
+    steps.append("Choose e such that gcd(e, phi(n)) = 1")
+    steps.append("e = " + str(e))
+    steps.append("gcd(" + str(e) + ", " + str(phi) + ") = " + str(math.gcd(e, phi)) + " [OK]")
+    steps.append("")
+
+    # compute d using modular inverse
+    d = mod_inverse(e, phi)
+    steps.append("d = e^-1 mod phi(n)")
+    steps.append("d = " + str(e) + "^-1 mod " + str(phi) + " = " + str(d))
+    
+    # Verify that (e * d) mod phi = 1
+    steps.append("Verification: (e x d) mod phi(n) = (" + str(e) + " x " + str(d) + ") mod " + str(phi) + " = " + str((e * d) % phi) + " [OK]")
+    steps.append("")
+
+    steps.append("Public Key  (e, n) = (" + str(e) + ", " + str(n) + ")")
+    steps.append("Private Key (d, n) = (" + str(d) + ", " + str(n) + ")")
+    steps.append("")
+
+    # encryption
+    cipher = pow(m, e, n)
+    steps.append("Encryption: C = M^e mod n")
+    steps.append("C = " + str(m) + "^" + str(e) + " mod " + str(n) + " = " + str(cipher))
+    steps.append("")
+
+    # decryption
+    plain = pow(cipher, d, n)
+    steps.append("Decryption: M = C^d mod n")
+    steps.append("M = " + str(cipher) + "^" + str(d) + " mod " + str(n) + " = " + str(plain))
+    steps.append("")
+
+    steps.append("Encrypted: " + str(cipher))
+    steps.append("Decrypted: " + str(plain))
+
+    result = {
+        "e": e,
+        "n": n,
+        "d": d,
+        "cipher": cipher,
+        "plain": plain
+    }
+
+    return result, steps
+
+
+if __name__ == "__main__":
+    # Example usage with sample parameters
+    p = 61      # First prime number
+    q = 53      # Second prime number
+    m = 42      # Message to encrypt
+    
+    print("="*60)
+    print("RSA ENCRYPTION AND DECRYPTION")
+    print("="*60)
+    print("")
+    
+    result, steps = rsa_encrypt_decrypt(p, q, m)
+    
+    if result is not None:
+        for step in steps:
+            print(step)
+        
+        print("")
+        print("="*60)
+        print("RESULT SUMMARY:")
+        print("="*60)
+        print("Prime p: " + str(p))
+        print("Prime q: " + str(q))
+        print("Message (M): " + str(m))
+        print("Modulus (n): " + str(result["n"]))
+        print("Public Exponent (e): " + str(result["e"]))
+        print("Private Exponent (d): " + str(result["d"]))
+        print("Ciphertext (C): " + str(result["cipher"]))
+        print("Decrypted (M'): " + str(result["plain"]))
+        print("Match: " + str(m == result["plain"]))
+        print("="*60)
+    else:
+        print("Error: One or both numbers are not prime!")
+        for step in steps:
+            print(step)
+[23bcs112@mepcolinux ex3]$python3 r.py
+============================================================
+RSA ENCRYPTION AND DECRYPTION
+============================================================
+
+p = 61
+61 is Prime [OK]
+
+q = 53
+53 is Prime [OK]
+
+n = p x q = 61 x 53 = 3233
+phi(n) = (p-1)(q-1) = (61-1)(53-1) = 3120
+
+Choose e such that gcd(e, phi(n)) = 1
+e = 7
+gcd(7, 3120) = 1 [OK]
+
+d = e^-1 mod phi(n)
+d = 7^-1 mod 3120 = 1783
+Verification: (e x d) mod phi(n) = (7 x 1783) mod 3120 = 1 [OK]
+
+Public Key  (e, n) = (7, 3233)
+Private Key (d, n) = (1783, 3233)
+
+Encryption: C = M^e mod n
+C = 42^7 mod 3233 = 240
+
+Decryption: M = C^d mod n
+M = 240^1783 mod 3233 = 42
+
+Encrypted: 240
+Decrypted: 42
+
+============================================================
+RESULT SUMMARY:
+============================================================
+Prime p: 61
+Prime q: 53
+Message (M): 42
+Modulus (n): 3233
+Public Exponent (e): 7
+Private Exponent (d): 1783
+Ciphertext (C): 240
+Decrypted (M'): 42
+Match: True
+============================================================
+[23bcs112@mepcolinux ex3]$
+
